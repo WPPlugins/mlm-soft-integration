@@ -514,11 +514,44 @@ class MlmSoft {
         }
         if (!$account_id) return;
 
+        if (empty($this->options['product_volume_attr']['value'])) {
+            $pointsAmount = $order->get_total();
+        } else {
+            $pointsAmount = 0;
+        }
+
+        if (!empty($this->options['product_volume_attr']['value']) || !empty($this->options['rank_property_alias']['value'])) {
+            $orderItems = $order->get_items();
+            $skuRankValues = $this->getSkuRankValues();
+            foreach ($orderItems as $item_id => $item) {
+                $product = $item->get_product();
+                if (!empty($this->options['product_volume_attr']['value'])) {
+                    $quantity = $item->get_quantity();
+                    $value = $product->get_attribute($this->options['product_volume_attr']['value']);
+                    $pointsAmount += $quantity * $value;
+                }
+                if (!empty($this->options['rank_property_alias']['value']) && !empty($skuRankValues)) {
+                    $sku = $product->get_sku();
+                    if (isset($skuRankValues[$sku])) {
+                        $this->apiClient->execPost(
+                            '/api2/online-office/account/volume-change',
+                            array(
+                                'accountId' => $account_id,
+                                'pointsAmount' => $skuRankValues[$sku],
+                                'orderId' => (string)$orderId,
+                                'volumePropertyAlias' => $this->options['rank_property_alias']['value']
+                            )
+                        );
+                    }
+                }
+            }
+        }
+
         $salePropAlias = $this->options['sale_property_alias']['value'];
 
         $params = array(
             'accountId' => $account_id,
-            'pointsAmount' => $order->get_total(),
+            'pointsAmount' => $pointsAmount,
             'orderId' => (string)$orderId,
             'volumePropertyAlias' => $salePropAlias
         );
@@ -528,6 +561,18 @@ class MlmSoft {
             $params
         );
 
+    }
+
+    private function getSkuRankValues() {
+        $skuRankValues = array();
+        if (!empty($this->options['rank_values']['value'])) {
+            $rankValues = explode("\n", $this->options['rank_values']['value']);
+            foreach ($rankValues as $rankValue) {
+                $rankValue = explode("|", trim($rankValue));
+                $skuRankValues[trim($rankValue[0])] = trim($rankValue[1]);
+            }
+        }
+        return $skuRankValues;
     }
 
     public function woocommerce_checkout_update_order_meta($orderId) {

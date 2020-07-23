@@ -38,7 +38,10 @@ class MlmSoftOptions {
 
         $this->options['pmpro_integration'] = array('id' => $this->options['plugin_prefix'].'pmpro_integration', 'label' => 'Enable PaidMembershipsPro integration', 'type' => 'checkbox', 'after_label' => '','value' => false, 'section' => 2);		$this->options['automatic_authorized_user_header'] = array('id' => $this->options['plugin_prefix'].'automatic_authorized_user_header', 'label' => 'Automatic Authorized User Header', 'type' => 'checkbox', 'after_label' => '','value' => false, 'section' => 1);
         $this->options['wc_integration'] = array('id' => $this->options['plugin_prefix'].'wc_integration', 'label' => 'Enable WooCommerce integration', 'type' => 'checkbox', 'after_label' => '','value' => false, 'section' => 2);		$this->options['automatic_authorized_user_header'] = array('id' => $this->options['plugin_prefix'].'automatic_authorized_user_header', 'label' => 'Automatic Authorized User Header', 'type' => 'checkbox', 'after_label' => '','value' => false, 'section' => 1);
-        $this->options['sale_property_alias'] = array('id' => $this->options['plugin_prefix'].'sale_property_alias', 'label' => 'CP property alias receiving payment sum', 'type' => 'textfield', 'after_label' => '','value' => false, 'section' => 2);
+        $this->options['sale_property_alias'] = array('id' => $this->options['plugin_prefix'].'sale_property_alias', 'label' => 'CP property alias receiving volume sum', 'type' => 'textfield', 'after_label' => '','value' => false, 'section' => 2);
+        $this->options['product_volume_attr'] = array('id' => $this->options['plugin_prefix'].'product_volume_attr', 'label' => 'Product volume attribute', 'type' => 'textfield', 'after_label' => '','value' => false, 'section' => 2);
+        $this->options['rank_property_alias'] = array('id' => $this->options['plugin_prefix'].'rank_property_alias', 'label' => 'CP property alias for changing rank', 'type' => 'textfield', 'after_label' => '','value' => false, 'section' => 2);
+        $this->options['rank_values'] = array('id' => $this->options['plugin_prefix'].'rank_values', 'label' => 'SKU/Rank associations', 'type' => 'textareafield', 'after_label' => '','value' => false, 'section' => 2);
 
         foreach ($this->options as $key => $option) {
 			if (is_array($this->options[$key])) {
