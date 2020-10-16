@@ -28,6 +28,7 @@ class MlmSoft {
 		/*  Setting up actions... */
 		add_action('admin_init', array( $this, 'init'));
 		add_action('init', array( $this, 'init_session'), 1);
+        add_action('password_reset', array($this, 'password_reset'), 10, 2);
 
         if (isset($_REQUEST["standard_login"])) {
             setcookie("standard_login", "Y");
@@ -266,6 +267,32 @@ class MlmSoft {
         }
 
 
+    }
+
+
+    public function password_reset($user, $new_pass) {
+        $account_id = get_user_meta($user->ID, 'account_id', true);
+        if (!$account_id || empty($user->user_login)) return;
+
+        $reqRes = new MlmSoftApiResponse($this->apiClient->execGet(
+            '/api2/online-office/user/exists',
+            array(
+                "login" => $user->user_login,
+                "type" => 'member',
+            )
+        ));
+        if (!$reqRes->isPrimarySuccess() || empty($reqRes->getPrimaryPayload()->auth->user->id)) {
+            return;
+        }
+        $account_user_id = $reqRes->getPrimaryPayload()->auth->user->id;
+        $this->apiClient->execPost(
+            '/api2/online-office/user/set-password',
+            array(
+                "userId" => $account_user_id,
+                "type" => 'member',
+                "newPassword" => $new_pass
+            )
+        );
     }
 
     /**
