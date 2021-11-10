@@ -605,7 +605,7 @@ class MlmSoft {
     public function woocommerce_checkout_update_order_meta($orderId) {
         $order = wc_get_order($orderId);
         if (!$order->get_user_id()) {
-            update_post_meta($orderId, 'Referral account ID', $this->mlmsoft_referral('account_id'));
+            update_post_meta($orderId, 'Referral account ID', $this->mlmsoft_referral('id'));
         }
     }
 

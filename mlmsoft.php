@@ -3,7 +3,7 @@
 /*
 Plugin Name: MLM Soft Integration
 Description: WP integration with mlm-soft.com cloud platform
-Version: 2.1.1
+Version: 2.1.2
 Author: MLM Soft Ltd.
 Author URI: http://mlm-soft.com
 Text Domain: mlmsoft
