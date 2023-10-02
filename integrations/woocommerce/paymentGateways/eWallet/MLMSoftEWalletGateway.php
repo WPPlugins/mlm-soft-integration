@@ -1,0 +1,91 @@
+<?php
+
+namespace MLMSoft\integrations\woocommerce\paymentGateways\eWallet;
+
+use MLMSoft\components\common\PublicComponentLoader;
+use MLMSoft\core\MLMSoftPlugin;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\coupons\EWalletCouponAdminApi;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\coupons\EWalletCouponFrontend;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletCartModule;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletCouponModule;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletOrderModule;
+use WC_Payment_Gateway;
+
+class MLMSoftEWalletGateway extends WC_Payment_Gateway
+{
+    public const GATEWAY_ID = 'e-wallet';
+
+    private $componentLoader;
+
+    public function __construct()
+    {
+        $this->id = self::GATEWAY_ID;
+        $this->icon = '';
+        $this->has_fields = true;
+        $this->method_title = MLMSoftPlugin::translate('MLM Soft E-Wallet');
+        $this->method_description = MLMSoftPlugin::translate('Payment from MLM Soft e-wallet balance');
+
+        $this->supports = array(
+            'products'
+        );
+        $this->init_settings();
+        $this->init_form_fields();
+        $this->title = $this->get_option('title');
+        $this->description = $this->get_option('description');
+        $this->enabled = $this->get_option('enabled');
+        $this->componentLoader = new PublicComponentLoader();
+
+        add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
+        add_action('wp_enqueue_scripts', array($this, 'payment_scripts'));
+    }
+
+    public static function initGateway()
+    {
+        EWalletApi::getInstance();
+        EWalletCouponAdminApi::getInstance();
+        EWalletCartModule::getInstance();
+        EWalletOrderModule::getInstance();
+        EWalletCouponModule::getInstance();
+        EWalletCouponFrontend::getInstance();
+    }
+
+    public function init_form_fields()
+    {
+        $this->form_fields = array(
+            'title' => array(
+                'title' => MLMSoftPlugin::translate('Title'),
+                'type' => 'text',
+                'description' => MLMSoftPlugin::translate('Name of payment method'),
+                'default' => 'E-Wallet',
+                'desc_tip' => true,
+            ),
+            'description' => array(
+                'title' => MLMSoftPlugin::translate('Description'),
+                'type' => 'textarea',
+                'description' => MLMSoftPlugin::translate('Description of payment method'),
+                'default' => MLMSoftPlugin::translate('Payment with bonuses from an e-wallet'),
+            )
+        );
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function payment_scripts()
+    {
+        if (!is_cart() && !is_checkout() && !isset($_GET['pay_for_order'])) {
+            return;
+        }
+        $this->componentLoader->enqueue();
+    }
+
+    public function payment_fields()
+    {
+        $this->componentLoader->showComponent('e-wallet-payment');
+    }
+
+    public function process_payment($order_id)
+    {
+        wc_add_notice(MLMSoftPlugin::translate('This payment system is not meant for direct payments.'), 'error');
+    }
+}
