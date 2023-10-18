@@ -18,7 +18,7 @@ class MLMSoftPlugin
 {
     use SingletonTrait;
 
-    const PLUGIN_BASE_NAME = 'mlm-soft-integration-v3/mlm-soft-integration-v3.php';
+    const PLUGIN_BASE_NAME = 'mlm-soft-integration/mlm-soft-integration.php';
     const PLUGIN_PREFIX = 'mlmsoft_v3_';
     const PLUGIN_SESSION_KEY = 'mlmsoft';
     const TRANSLATION_DOMAIN = 'mlmsoft_v3_plugin';
