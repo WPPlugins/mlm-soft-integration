@@ -2,7 +2,10 @@
 
 ## Changelog ##
 
-## 2023-07-?? - version 3.4.13
+## 2023-10-30 - version 3.5.1
+* Добавлена аутентификация из внешнего сервиса.
+
+## 2023-07-27 - version 3.4.13
 * Class `MLMSoftAccountInfoBlock`: Typecast to prevent `PHP Fatal error: Argument $haystack must be of type array, string given` in in_array function.
 * Class `MLMSoftLocalUser`: Using `update_user_meta` function only to prevent adding multiple meta for each update.
   ( @see Description https://developer.wordpress.org/reference/functions/update_user_meta/ )

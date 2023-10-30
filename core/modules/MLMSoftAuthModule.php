@@ -5,6 +5,7 @@ namespace MLMSoft\core\modules;
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\core\models\user\MLMSoftLocalUser;
 use MLMSoft\core\models\user\MLMSoftRemoteUser;
+use MLMSoft\core\lib\crypto\MLMSoftAesEncryption;
 use WP_Error;
 use WP_User;
 
@@ -19,15 +20,61 @@ class MLMSoftAuthModule
      */
     private $mlmsoftPlugin;
 
-
+    /**
+     * @since 3.4.24
+     */
+    private $remoteUserAuth = false;
+	
     public function __construct()
     {
         $this->mlmsoftPlugin = MLMSoftPlugin::getInstance();
-
+		
+        /**
+         * @since 3.4.24
+         */
+        $this->checkRemoteUserAuth();
+		
         add_filter('authenticate', [$this, 'checkUserAuth'], 10, 3);
         add_filter('password_reset', [$this, 'passwordReset'], 10, 3);
     }
+	
+    /**
+     * Вход по ссылке из онлайн-офиса.
+     *
+     * @since 3.4.24
+     */
+    public function checkRemoteUserAuth()
+    {
+        if ( ! defined('MLMSOFT_REMOTE_AUTH_AES_PHRASE') ) {
+            /**
+             * @see wp-config.php
+             */
+            return;
+        }
 
+        if ( isset($_GET['incorrect_credentials']) ) {
+            wc_add_notice( 
+                'Login or password is incorrect',					 
+                'notice'
+            );
+        }
+
+        if( isset($_GET['username']) && isset($_GET['token']) ) {
+            
+            $username = sanitize_email($_GET['username']);
+            $this->remoteUserAuth = true;
+            
+            $password = MLMSoftAesEncryption::decryptRemoteAuthToken($_GET['token'], MLMSOFT_REMOTE_AUTH_AES_PHRASE);
+            
+            if (!$password) {
+                wp_redirect( home_url('my-account/?incorrect_credentials') );
+                exit;
+            }
+            
+            $this->checkUserAuth(null, $username, $password);
+        }
+    }
+	
     public function checkUserAuth($user, $username, $password)
     {
         $syncUsers = $this->mlmsoftPlugin->options->syncUsers;
@@ -98,6 +145,9 @@ class MLMSoftAuthModule
 
             $remoteUser = MLMSoftRemoteUser::loadByLoginAndPass($userLogin, $password);
             if (is_wp_error($remoteUser)) {
+				/**
+				 * Login or password is incorrect.
+				 */
                 return $remoteUser;
             }
             $localUser = MLMSoftLocalUser::loadFromRemote($remoteUser);
@@ -114,9 +164,22 @@ class MLMSoftAuthModule
             if ($error instanceof WP_Error) {
                 return $error;
             }
-
+			
+            /**
+             * @since 3.4.24
+             */
+            if ( $this->isRemoteUserAuth() ) {
+                if ( wp_check_password( $password, $localUser->data->user_pass, $localUser->ID) ) {
+                    wp_set_current_user($localUser->ID, $localUser->user_login);
+                    wp_set_auth_cookie($localUser->ID);
+                    wp_redirect( home_url('my-account') );
+                    exit;
+                }
+            }
+			
             return $localUser;
         }
+
         return new WP_Error();
     }
 
@@ -130,5 +193,15 @@ class MLMSoftAuthModule
         if ($remoteUser) {
             $remoteUser->setPassword($newPass);
         }
+    }
+	
+    /**
+     * @since 3.4.24
+     *
+     * @return boolean
+     */
+    public function isRemoteUserAuth()
+    {
+        return $this->remoteUserAuth;
     }
 }
