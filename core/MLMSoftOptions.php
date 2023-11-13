@@ -18,6 +18,7 @@ use MLMSoft\core\base\WPOptionsBase;
  * @property boolean $affiliateHeaderEnabled (false) [affiliate_header_enabled]
  * @property boolean $authorizedHeaderEnabled (false) [authorized_user_header_enabled]
  * @property boolean $syncUsers (true) [sync_users]
+ * @property string $redirectAfterRemoteAuth [redirect_after_remote_auth]
  */
 class MLMSoftOptions extends WPOptionsBase
 {

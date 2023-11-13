@@ -164,15 +164,43 @@ class MLMSoftAuthModule
             if ($error instanceof WP_Error) {
                 return $error;
             }
-			
+		
             /**
              * @since 3.4.24
              */
             if ( $this->isRemoteUserAuth() ) {
                 if ( wp_check_password( $password, $localUser->data->user_pass, $localUser->ID) ) {
+
                     wp_set_current_user($localUser->ID, $localUser->user_login);
                     wp_set_auth_cookie($localUser->ID);
-                    wp_redirect( home_url('my-account') );
+					
+                    /**
+                     * Редирект после логина на заданую в опции страницу.
+                     *
+                     * @since 3.5.2
+                     */
+                    $redirect_page = trim($this->mlmsoftPlugin->options->redirectAfterRemoteAuth);
+                    $redirect_to = home_url();
+
+                    if ( !empty($redirect_page) ) {
+                        if ( 0 === strpos($redirect_page, $redirect_to) ) {
+                            /**
+                             * The home URL is already contained in $redirect_page.
+                             */
+                             $redirect_to = $redirect_page;
+                        } else {
+                            if ( 0 === strpos($redirect_page, 'http') ) {
+                                /**
+                                 * We consider the external URL to be incorrect.
+                                 * Do nothing here.
+                                 */
+                            } else {
+                                $redirect_to = home_url($redirect_page);
+                            }
+                        }
+                    }
+					
+                    wp_redirect($redirect_to);
                     exit;
                 }
             }
