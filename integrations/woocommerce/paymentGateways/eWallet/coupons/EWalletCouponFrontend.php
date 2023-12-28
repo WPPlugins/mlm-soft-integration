@@ -48,11 +48,11 @@ class EWalletCouponFrontend
     {
         echo '<div id="' . self::E_WALLET_COUPON_DATA_PANEL_TARGET . '" class="panel woocommerce_options_panel">';
         if (!EWalletCoupon::isEWalletCoupon($coupon->get_code())) {
-            echo '<div style="margin: 10px">' . MLMSoftPlugin::translate('Coupon is not connected to the e-wallet') . '<div>';
+            echo '<div style="margin: 10px">' . MLMSoftPlugin::translate('Coupon is not connected to the e-wallet') . '</div>';
         } else {
             $coupon = new EWalletCoupon($coupon->get_code());
             if (!$coupon->getAccountId()) {
-                echo '<div style="margin: 10px">' . MLMSoftPlugin::translate('Account ID not found in the coupon (old version)') . '<div>';
+                echo '<div style="margin: 10px">' . MLMSoftPlugin::translate('Account ID not found in the coupon (old version)') . '</div>';
             } else {
                 $this->showInfo($coupon);
             }
