@@ -6,6 +6,10 @@ namespace MLMSoft\core;
 use MLMSoft\core\base\WPOptionsBase;
 
 /**
+ * @since 3.5.5 Added property $domainSignature.
+ */
+ 
+/**
  * @property string $projectUrl [project_url]
  * @property string $onlineOfficeUrl [online_office]
  * @property string $api2token [api2_token]
@@ -19,6 +23,7 @@ use MLMSoft\core\base\WPOptionsBase;
  * @property boolean $authorizedHeaderEnabled (false) [authorized_user_header_enabled]
  * @property boolean $syncUsers (true) [sync_users]
  * @property string $redirectAfterRemoteAuth [redirect_after_remote_auth]
+ * @property string $domainSignature [domain_signature]
  */
 class MLMSoftOptions extends WPOptionsBase
 {

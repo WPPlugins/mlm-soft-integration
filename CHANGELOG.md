@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2023-01-23 - version 3.5.5
+* Added $domainSignature property to the documentPayload array.
+
 ## 2023-12-27 - version 3.5.4
 * Fix the layout in coupon option tab.
 

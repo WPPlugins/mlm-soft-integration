@@ -111,10 +111,17 @@ class MLMSoftWCOrder extends WC_Order
 
         $mlmsoftPlugin = MLMSoftPlugin::getInstance();
 
+		/**
+		 * Added $domainSignature property to $documentPayload.
+		 * @since 3.5.5
+		 */
+		$domainSignature = $this->getDomainSignature($mlmsoftPlugin->options);
+		
         $documentPayload = [
             'accountId' => $accountId,
             'props' => $properties,
-            'orderId' => $this->get_id()
+            'orderId' => $this->get_id(),
+			'domainSignature' => $domainSignature,
         ];
 
         $documentPayload = apply_filters_ref_array(self::VOLUMES_DOCUMENT_PAYLOAD_FILTER, [$documentPayload, $this]);
@@ -294,4 +301,27 @@ class MLMSoftWCOrder extends WC_Order
             'invoice' => $this->getInvoiceData()
         ];
     }
+			
+	/**
+	 * @since 3.5.5
+	 */
+    private function getDomainSignature($options)
+    {
+		if ( defined('MLMSOFT_OPTION_DOMAIN_SIGNATURE') ) {
+			return MLMSOFT_OPTION_DOMAIN_SIGNATURE;
+		}
+		
+		$domainSignature = $options->domainSignature;
+
+		if ( empty($domainSignature) ) {
+			$home_url = untrailingslashit(get_home_url());
+			$ds = str_replace(['http://','https://'], '', $home_url);
+			$ds = explode('.', $ds);
+			$ds = array_slice($ds, -2, 2);
+			$domainSignature = implode('.', $ds);
+			$options->__set('domainSignature', $domainSignature);
+		}
+		
+		return $domainSignature;
+    }	
 }
