@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2023-01-31 - version 3.5.7
+* Checking the activity of coupons to prevent incorrect use of the e-wallet.
+
 ## 2023-01-23 - version 3.5.5
 * Added $domainSignature property to the documentPayload array.
 

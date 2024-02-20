@@ -164,3 +164,6 @@ msgstr ""
 
 msgid "Pos order created. Document id: {{documentId}}"
 msgstr ""
+
+msgid "You should %1sEnable coupons%2s to start using"
+msgstr ""

@@ -166,3 +166,6 @@ msgstr "Warehouse"
 
 msgid "WP integration with mlm-soft.com cloud platform"
 msgstr "WP integration with mlm-soft.com cloud platform"
+
+msgid "You should %1sEnable coupons%2s to start using"
+msgstr "You should %1sEnable coupons%2s to start using"

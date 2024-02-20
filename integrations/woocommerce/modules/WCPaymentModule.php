@@ -14,7 +14,22 @@ class WCPaymentModule
 
     public function registerPaymentGateways($methods)
     {
-        $methods[] = MLMSoftEWalletGateway::class;
+		/**
+		 * @since 3.5.7
+		 */
+		if ( is_admin() ) {
+			$methods[] = MLMSoftEWalletGateway::class;
+		} else {
+			/**
+			 * Checking coupon activity.
+			 *
+			 * @scope front.
+			 */
+			if ( wc_coupons_enabled() ) {
+				$methods[] = MLMSoftEWalletGateway::class;
+			}
+		}
+        
         return $methods;
     }
 
