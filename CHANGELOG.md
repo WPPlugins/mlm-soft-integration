@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2023-02-21 - version 3.5.8
+* Small css and translation fixes.
+
 ## 2023-01-31 - version 3.5.7
 * Checking the activity of coupons to prevent incorrect use of the e-wallet.
 

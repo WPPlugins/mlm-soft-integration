@@ -169,4 +169,4 @@ msgid "WP integration with mlm-soft.com cloud platform"
 msgstr "Интеграция WP с облачной платформой mlm-soft.com"
 
 msgid "You should %1sEnable coupons%2s to start using"
-msgstr "Для использования нужно включить купоны"
+msgstr "Для использования нужно %1sВключить купоны%2s"

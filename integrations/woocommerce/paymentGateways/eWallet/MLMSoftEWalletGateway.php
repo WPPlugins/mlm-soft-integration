@@ -46,7 +46,6 @@ class MLMSoftEWalletGateway extends WC_Payment_Gateway
 				'<a href="'.$url.'">',
 				'</a>'
 			);
-			$this->method_description .= ' '.$this->method_title;
 			
 			/**
 			 * Hide the status button for our gateway. 
@@ -117,7 +116,7 @@ class MLMSoftEWalletGateway extends WC_Payment_Gateway
 	{ 
 		if ( isset($_GET['page'], $_GET['tab']) && 'checkout' === $_GET['tab'] ) {
 			$key = 'woocommerce_admin_menu_styles';
-            $styles = 'tr[data-gateway_id="'.self::GATEWAY_ID.'"] .wc-payment-gateway-method-toggle-enabled{display:none;}';
+            $styles = '.woocommerce_page_wc-settings tr[data-gateway_id="'.self::GATEWAY_ID.'"] .wc-payment-gateway-method-toggle-enabled{display:none;}';
 			wp_add_inline_style($key, $styles);			
 		}
 	}
