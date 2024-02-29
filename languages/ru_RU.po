@@ -170,3 +170,6 @@ msgstr "Интеграция WP с облачной платформой mlm-sof
 
 msgid "You should %1sEnable coupons%2s to start using"
 msgstr "Для использования нужно %1sВключить купоны%2s"
+
+msgid "You should %1sEnable coupons%2s to start using"
+msgstr "Для использования нужно %1sВключить купоны%2s"

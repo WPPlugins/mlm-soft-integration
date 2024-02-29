@@ -122,7 +122,7 @@ class EWalletCouponModule
     /**
      * @return float|int
      */
-    private function getOrderTotal()
+    public function getOrderTotal()
     {
         $total = 0;
         $order_id = absint(get_query_var('order-pay'));

@@ -49,17 +49,22 @@ class EWalletApi
             return $array;
         });
 
+        $couponModule = EWalletCouponModule::getInstance();
+        $maxAmount = $couponModule->getMaxAmount();
+        $orderTotal = $couponModule->getOrderTotal();
+
         foreach ($currentMatches as $match) {
             $walletId = $match['walletId'];
             if (!empty($walletMap[$walletId])) {
+                $maxPercent = $match['maxPercent'] / 100;
+                if ($maxPercent > 0) {
+                    $walletMap[$walletId]['maxAmount'] = round($orderTotal * $maxPercent, 2);
+                }
                 $result[] = $walletMap[$walletId];
             }
         }
         $wallets = apply_filters(self::GATEWAY_E_WALLETS_FILTER, $result);
 
-        $couponModule = EWalletCouponModule::getInstance();
-
-        $maxAmount = $couponModule->getMaxAmount();
         $currency = $couponModule->getExternalCurrency();
         return [
             'wallets' => $wallets,
@@ -75,7 +80,7 @@ class EWalletApi
         }
         $amount = floatval($body['amount']);
         $walletId = $body['walletId'];
-        $maxAmount = EWalletCouponModule::getInstance()->getMaxAmount();
+        $maxAmount = $this->getMAxAmountForWallet($walletId);
         if ($amount > $maxAmount) {
             $this->sendError(MLMSoftPlugin::translate('Amount must be less than {{maxAmount}}', ['maxAmount' => $maxAmount]));
         }
@@ -100,5 +105,31 @@ class EWalletApi
             $this->sendError(MLMSoftPlugin::translate('Account ID not found'));
         }
         return $accountId;
+    }
+
+    private function getMAxAmountForWallet($walletId)
+    {
+        $currencyWalletMatches = WCIntegrationOptions::getInstance()->currencyWalletMatch;
+
+        $couponModule = EWalletCouponModule::getInstance();
+        $maxAmount = $couponModule->getMaxAmount();
+        $orderTotal = $couponModule->getOrderTotal();
+
+        $currency = get_woocommerce_currency();
+        if (!empty($currencyWalletMatches)) {
+            foreach ($currencyWalletMatches as $match) {
+                if ($match['currency'] == $currency) {
+                    if ($walletId == $match['walletId'] && !empty($match['maxPercent'])) {
+                        $maxPercent = $match['maxPercent'] / 100;
+                        if ($maxPercent > 0) {
+                            $walletMaxAmount = round($orderTotal * $maxPercent, 2);
+                            return min($walletMaxAmount, $maxAmount);
+                        }
+                    }
+                }
+            }
+        }
+
+        return $maxAmount;
     }
 }
