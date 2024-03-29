@@ -12,6 +12,7 @@ use MLMSoft\core\models\user\MLMSoftRemoteUser;
 use MLMSoft\integrations\woocommerce\models\user\MLMSoftRemoteWCUser;
 use MLMSoft\integrations\woocommerce\WCIntegration;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
+use MLMSoft\integrations\woocommerce\modules\WCCheckoutModule; // @since 3.6.2
 use WP_Error;
 
 class WCAccountModule
@@ -44,6 +45,39 @@ class WCAccountModule
         add_action('woocommerce_created_customer', array($this, 'createdCustomer'), 10, 3);
         add_action('woocommerce_save_account_details', array($this, 'saveAccountDetails'), 10, 1);
         add_action('edit_user_profile_update', array($this, 'saveAccountDetails'), 10, 1);
+
+        /**
+         * @since 3.6.2
+         */
+        add_action('woocommerce_register_form', array($this, 'addSponsorField'), 1);        
+    }
+    
+    /**
+     * Add a sponsor field to my-account page.
+     *
+     * @since 3.6.2
+     */
+    public function addSponsorField()
+    {
+		
+        $sponsorFieldStatus = $this->options->registrationSponsorFieldStatus;
+
+        if ( empty($sponsorFieldStatus) || 'disabled' === $sponsorFieldStatus ) {
+            return;
+        }
+		
+        $value = !empty($_POST[WCIntegration::SPONSOR_ID_FIELD_NAME]) ? $_POST[WCIntegration::SPONSOR_ID_FIELD_NAME] : '';
+        if (!$value && !empty($_COOKIE[MLMSoftPlugin::REFERRAL_COOKIE_NAME])) {
+            $inviteCode = $_COOKIE[MLMSoftPlugin::REFERRAL_COOKIE_NAME];
+            $referral = MLMSoftReferral::loadByInviteCode($inviteCode);
+            if ($referral) {
+                $value = $referral->getAccountField('id', null);
+            }
+        }
+		
+        $field = WCCheckoutModule::getSponsorIdField();
+		
+        woocommerce_form_field(WCIntegration::SPONSOR_ID_FIELD_NAME, $field, $value);		
     }
 
     /**

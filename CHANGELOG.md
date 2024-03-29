@@ -2,6 +2,12 @@
 
 ## Changelog ##
 
+## 2023-03-04 - version 3.6.2
+* Added use of the `sponsorID` field from the plugin on the `my-account` and `checkout` pages.
+
+## 2023-03-01 - version 3.6.1
+* A second e-wallet has been added.
+
 ## 2023-02-21 - version 3.5.8
 * Small css and translation fixes.
 
@@ -10,6 +16,9 @@
 
 ## 2023-01-23 - version 3.5.5
 * Added $domainSignature property to the documentPayload array.
+
+## 2023-12-21 - version 3.5.4
+* Замена `add_post_meta` на `update_post_meta` чтобы не добавлять несколько мета.
 
 ## 2023-12-27 - version 3.5.4
 * Fix the layout in coupon option tab.

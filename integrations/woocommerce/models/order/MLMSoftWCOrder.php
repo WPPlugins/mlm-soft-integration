@@ -127,8 +127,12 @@ class MLMSoftWCOrder extends WC_Order
         $documentPayload = apply_filters_ref_array(self::VOLUMES_DOCUMENT_PAYLOAD_FILTER, [$documentPayload, $this]);
 
         $mlmsoftPlugin->api3->createDocument($documentName, $documentPayload);
+		
+        /**
+         * @since 3.5.4
+         */
+        update_post_meta($this->get_id(), self::VOLUMES_SENT_FLAG_META_KEY, true);
 
-        add_post_meta($this->get_id(), self::VOLUMES_SENT_FLAG_META_KEY, true);
         do_action(self::VOLUMES_SENT_ACTION, $this, $properties);
     }
 

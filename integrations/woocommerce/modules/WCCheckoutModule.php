@@ -45,7 +45,20 @@ class WCCheckoutModule
 
     public static function getSponsorIdField()
     {
+        
+        /**
+         * Check `registration_sponsor_field_status` option.
+         * @since 3.6.2
+         */        
+        $sponsorFieldStatus = WCIntegrationOptions::getInstance()->registrationSponsorFieldStatus;
+        
+        if ( empty($sponsorFieldStatus) || 'disabled' === $sponsorFieldStatus ) 
+        {
+            return null;
+        }
+        
         $checkSponsorField = WCIntegrationOptions::getInstance()->registrationSponsorField;
+        
         $resultField = [];
         switch ($checkSponsorField) {
             case 'id':
@@ -66,6 +79,14 @@ class WCCheckoutModule
                     'field_name' => WCIntegration::SPONSOR_REF_CODE_FIELD_NAME
                 ];
                 break;
+        }
+		
+        /**
+         * @since 3.6.2
+         */
+        if ( 'required' === $sponsorFieldStatus ) 
+        {
+            $resultField['required'] = true;
         }
 
         $resultField = apply_filters(self::CHECKOUT_FIELDS_FILTER, $resultField);

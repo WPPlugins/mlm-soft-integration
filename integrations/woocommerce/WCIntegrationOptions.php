@@ -9,6 +9,7 @@ use MLMSoft\core\MLMSoftPlugin;
  * @property boolean $enabled [enabled]
  * @property string $sendVolumesOrderStatus (wc-completed) [send_volumes_order_status]
  * @property string $registrationSponsorField [registration_sponsor_field]
+ * @property string $registrationSponsorFieldStatus [registration_sponsor_field_status]
  * @property array $volumeProductFields [volume_product_fields]
  * @property boolean $useDocuments (false) [use_documents]
  * @property string $createOrderDocument [create_order_doc]
