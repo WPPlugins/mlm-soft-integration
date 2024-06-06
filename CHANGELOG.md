@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2023-06-05 - version 3.6.3
+* Using the walletId in the coupon code and $couponItems.
+
 ## 2023-03-04 - version 3.6.2
 * Added use of the `sponsorID` field from the plugin on the `my-account` and `checkout` pages.
 

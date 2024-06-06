@@ -37,7 +37,11 @@ class EWalletCoupon extends WC_Coupon
     {
         $amount = apply_filters(self::COUPON_AMOUNT_FILTER, $amount);
 
-        $code = self::createCouponCode();
+		/**
+		 * Using the walletId in the coupon code.
+		 * @since 3.6.3
+		 */
+		$code = self::createCouponCode($walletId);
         $coupon = new EWalletCoupon();
         $coupon->set_code($code);
         $coupon->set_description('');
@@ -213,9 +217,15 @@ class EWalletCoupon extends WC_Coupon
         ]);
     }
 
-    private static function createCouponCode()
+    private static function createCouponCode($walletId)
     {
-        $code = self::WALLET_CODE_PREFIX . time();
+		/**
+         * Using the walletId in the coupon code.
+		 * @since 3.6.3
+		 * Example: e-wallet-pay_{walletId}_{time}-{randomBytes}
+		 */
+		$walletId .= '_';
+        $code = self::WALLET_CODE_PREFIX . $walletId . time();
         $randomBytes = bin2hex(random_bytes(8));
         return $code . '-' . $randomBytes;
     }

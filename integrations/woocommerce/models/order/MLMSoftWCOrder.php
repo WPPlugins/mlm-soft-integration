@@ -258,6 +258,10 @@ class MLMSoftWCOrder extends WC_Order
             $invoiceItems[] = $invoiceItem;
         }
 
+		/**
+		 * Added the walletId in the $couponItems.
+		 * @since 3.6.3
+		 */
         $coupons = $this->get_coupons();
         $couponItems = [];
         /** @var \WC_Order_Item_Coupon $coupon */
@@ -266,7 +270,8 @@ class MLMSoftWCOrder extends WC_Order
             $couponItems[] = [
                 'code' => $wcCoupon->get_code(),
                 'discount' => $wcCoupon->get_amount(null),
-                'type' => $wcCoupon->get_discount_type()
+                'type' => $wcCoupon->get_discount_type(),
+				'walletId' => $wcCoupon->get_meta('wallet_id')
             ];
         }
 
