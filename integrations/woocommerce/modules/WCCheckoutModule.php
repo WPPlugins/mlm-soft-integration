@@ -23,10 +23,12 @@ class WCCheckoutModule
     {
         if ($input == WCIntegration::SPONSOR_ID_FIELD_NAME) {
             $referral = MLMSoftReferral::loadFromSession();
+			
             if ($referral) {
                 return $referral->getAccountField('id', null);
             }
         }
+
         return null;
     }
 
@@ -89,6 +91,35 @@ class WCCheckoutModule
             $resultField['required'] = true;
         }
 
+        /**
+         * @since 3.6.4
+         */
+        $sponsor_id = (new self)->checkoutGetValue(null, WCIntegration::SPONSOR_ID_FIELD_NAME);
+
+        if ( ! is_null($sponsor_id) && (int) $sponsor_id > 0 ) 
+        {
+            
+            /**
+             * Check `registration_sponsor_field_attribute` option.
+             *
+             * Option has 2 values:
+             *	- None: empty string (by default)
+             *	- Readonly if cookie `referral` is set: readonly
+             */        
+            $sponsorFieldAttribute = WCIntegrationOptions::getInstance()->registrationSponsorFieldAttribute;
+
+            if ( ! empty($sponsorFieldAttribute) )
+            {
+                $sponsorFieldAttribute = strtolower($sponsorFieldAttribute);
+            }
+
+            if ( in_array($sponsorFieldAttribute, ['readonly']) ) 
+            {
+                $resultField['custom_attributes'] = [$sponsorFieldAttribute=>$sponsorFieldAttribute];
+            }
+            
+        }
+		
         $resultField = apply_filters(self::CHECKOUT_FIELDS_FILTER, $resultField);
 
         if (empty($resultField)) {

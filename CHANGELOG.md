@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2023-07-04 - version 3.6.4
+* Added  a `registration_sponsor_field_attribute` option.
+* Remove red error (issue MLM-1101).
+
 ## 2023-06-05 - version 3.6.3
 * Using the walletId in the coupon code and $couponItems.
 
