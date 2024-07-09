@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2023-07-08 - version 3.6.5
+* Tested up to: 6.5
+* Updated translations.
+
 ## 2023-07-04 - version 3.6.4
 * Added  a `registration_sponsor_field_attribute` option.
 * Remove red error (issue MLM-1101).

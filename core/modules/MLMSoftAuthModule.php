@@ -33,9 +33,16 @@ class MLMSoftAuthModule
          * @since 3.4.24
          */
         $this->checkRemoteUserAuth();
-		
+
+        /**
+         * @see wp-includes\pluggable.php
+         */
         add_filter('authenticate', [$this, 'checkUserAuth'], 10, 3);
-        add_filter('password_reset', [$this, 'passwordReset'], 10, 3);
+
+        /**
+         * @see wp-includes\user.php
+         */
+        add_filter('password_reset', [$this, 'passwordReset'], 10, 2);
     }
 	
     /**
@@ -113,10 +120,16 @@ class MLMSoftAuthModule
         if (empty($username) || empty($password)) {
             $error = new WP_Error();
             if (empty($username)) {
-                $error->add('empty_username', __('<strong>ERROR</strong>: The username field is empty.'));
+                /**
+                 * @since 3.6.5
+                 */
+                $error->add('empty_username', __('<strong>Error:</strong> The username field is empty.'));
             }
             if (empty($password)) {
-                $error->add('empty_password', __('<strong>ERROR</strong>: The password field is empty.'));
+                /**
+                 * @since 3.6.5
+                 */
+                $error->add('empty_password', __('<strong>Error:</strong> The password field is empty.'));
             }
             return $error;
         }

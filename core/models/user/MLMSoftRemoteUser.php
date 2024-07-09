@@ -66,7 +66,19 @@ class MLMSoftRemoteUser
             ]);
         } catch (Exception $e) {
             $errors = new WP_Error();
-            $errors->add('error', $e->getMessage(), 'error');
+            
+            /**
+             * @since 3.6.5
+             */
+            $message = $e->getMessage();
+            if ( $message === 'Login or password is incorrect' ) {
+                /**
+                 * Translation @see wp-includes\pluggable.php
+                 */       
+                $message = __( '<strong>Error:</strong> Invalid username, email address or incorrect password.');
+            }
+            
+            $errors->add('error', $message, 'error');
             return $errors;
         }
 
