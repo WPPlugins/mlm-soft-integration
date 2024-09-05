@@ -65,11 +65,28 @@ trait FrontendLoadingTrait
         $this->processEnqueue();
     }
 
+    /**
+     * @since 3.6.6
+     */
+    public function getStylesCount()
+    {
+        return $this->stylesCount;
+    }
+
+    /**
+     * @since 3.6.6
+     */
+    public function getStylesPrefix()
+    {
+        return $this->stylesPrefix;
+    }
+
     protected function processEnqueue()
     {
         for ($i = 0; $i < $this->scriptsCount; $i++) {
             wp_enqueue_script($this->scriptsPrefix . $i, false, false, false, true);
         }
+        
         for ($i = 0; $i < $this->stylesCount; $i++) {
             wp_enqueue_style($this->stylesPrefix . $i);
         }

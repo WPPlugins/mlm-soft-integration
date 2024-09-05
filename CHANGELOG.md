@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2023-09-04 - version 3.6.6
+* Possibility of using custom CSS for checkout page.
+
 ## 2023-07-08 - version 3.6.5
 * Tested up to: 6.5
 * Updated translations.
