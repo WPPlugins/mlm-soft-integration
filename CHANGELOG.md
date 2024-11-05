@@ -2,33 +2,37 @@
 
 ## Changelog ##
 
-## 2023-09-04 - version 3.6.6
+## 2024-11-02 - version 3.6.7
+* Added `key` prop for `showComponent` function in `MLMSoftEWalletGateway` class.
+* Tested up WP to: 6.6
+
+## 2024-09-04 - version 3.6.6
 * Possibility of using custom CSS for checkout page.
 
-## 2023-07-08 - version 3.6.5
+## 2024-07-08 - version 3.6.5
 * Tested up to: 6.5
 * Updated translations.
 
-## 2023-07-04 - version 3.6.4
+## 2024-07-04 - version 3.6.4
 * Added  a `registration_sponsor_field_attribute` option.
 * Remove red error (issue MLM-1101).
 
-## 2023-06-05 - version 3.6.3
+## 2024-06-05 - version 3.6.3
 * Using the walletId in the coupon code and $couponItems.
 
-## 2023-03-04 - version 3.6.2
+## 2024-03-04 - version 3.6.2
 * Added use of the `sponsorID` field from the plugin on the `my-account` and `checkout` pages.
 
-## 2023-03-01 - version 3.6.1
+## 2024-03-01 - version 3.6.1
 * A second e-wallet has been added.
 
-## 2023-02-21 - version 3.5.8
+## 2024-02-21 - version 3.5.8
 * Small css and translation fixes.
 
-## 2023-01-31 - version 3.5.7
+## 2024-01-31 - version 3.5.7
 * Checking the activity of coupons to prevent incorrect use of the e-wallet.
 
-## 2023-01-23 - version 3.5.5
+## 2024-01-23 - version 3.5.5
 * Added $domainSignature property to the documentPayload array.
 
 ## 2023-12-21 - version 3.5.4

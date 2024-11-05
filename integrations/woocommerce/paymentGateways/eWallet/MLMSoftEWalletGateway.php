@@ -145,7 +145,10 @@ class MLMSoftEWalletGateway extends WC_Payment_Gateway
 
     public function payment_fields()
     {
-        $this->componentLoader->showComponent('e-wallet-payment');
+        /**
+         * @since 3.6.7 Added `key` prop.
+         */
+        $this->componentLoader->showComponent('e-wallet-payment', ['key' => time()]);
     }
 
     public function process_payment($order_id)
