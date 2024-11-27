@@ -49,13 +49,23 @@ class MLMSoftAuthModule
      * Вход по ссылке из онлайн-офиса.
      *
      * @since 3.4.24
+     * @since 3.7.0 Added `useOnlineOffice`, `onlineOfficeAuthSecretKey` options.
      */
     public function checkRemoteUserAuth()
     {
-        if ( ! defined('MLMSOFT_REMOTE_AUTH_AES_PHRASE') ) {
+        if ( ! $this->mlmsoftPlugin->options->useOnlineOffice ) {
+            return;
+        }
+        
+        $secret = $this->mlmsoftPlugin->options->onlineOfficeAuthSecretKey;
+        if ( empty($secret) && defined('MLMSOFT_REMOTE_AUTH_AES_PHRASE') ) {
             /**
              * @see wp-config.php
              */
+            $secret = MLMSOFT_REMOTE_AUTH_AES_PHRASE; 
+        }
+
+        if ( empty($secret) ) {
             return;
         }
 
@@ -71,7 +81,7 @@ class MLMSoftAuthModule
             $username = sanitize_email($_GET['username']);
             $this->remoteUserAuth = true;
             
-            $password = MLMSoftAesEncryption::decryptRemoteAuthToken($_GET['token'], MLMSOFT_REMOTE_AUTH_AES_PHRASE);
+            $password = MLMSoftAesEncryption::decryptRemoteAuthToken($_GET['token'], $secret);
             
             if (!$password) {
                 wp_redirect( home_url('my-account/?incorrect_credentials') );

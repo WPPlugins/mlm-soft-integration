@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2024-11-27 - version 3.7.0
+* Added WCOnlineOfficeModule.
+* Tested up WP to: 6.7
+
 ## 2024-11-02 - version 3.6.7
 * Added `key` prop for `showComponent` function in `MLMSoftEWalletGateway` class.
 * Tested up WP to: 6.6

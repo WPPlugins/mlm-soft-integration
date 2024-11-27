@@ -7,6 +7,9 @@ use MLMSoft\core\base\WPOptionsBase;
 
 /**
  * @since 3.5.5 Added property $domainSignature.
+ * @since 3.7.0 Added property $onlineOfficeAuthSecretKey.
+ * @since 3.7.0 Added property $useOnlineOffice.
+ * @since 3.7.0 Added property $onlineOfficeMenuTitle.
  */
  
 /**
@@ -22,8 +25,11 @@ use MLMSoft\core\base\WPOptionsBase;
  * @property boolean $affiliateHeaderEnabled (false) [affiliate_header_enabled]
  * @property boolean $authorizedHeaderEnabled (false) [authorized_user_header_enabled]
  * @property boolean $syncUsers (true) [sync_users]
- * @property string $redirectAfterRemoteAuth [redirect_after_remote_auth]
  * @property string $domainSignature [domain_signature]
+ * @property string $redirectAfterRemoteAuth [redirect_after_remote_auth]
+ * @property string $onlineOfficeAuthSecretKey [online_office_auth_secret_key]
+ * @property boolean $useOnlineOffice (false) [use_online_office]
+ * @property string $onlineOfficeMenuTitle [online_office_menu_title]
  */
 class MLMSoftOptions extends WPOptionsBase
 {

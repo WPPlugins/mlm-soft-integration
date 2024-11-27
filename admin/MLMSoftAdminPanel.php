@@ -8,6 +8,7 @@ use MLMSoft\core\MLMSoftPlugin;
  * @since 3.6.6
  */
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
+use MLMSoft\core\MLMSoftOptions;
 
 class MLMSoftAdminPanel
 {
@@ -40,6 +41,34 @@ class MLMSoftAdminPanel
      * @var string
      */
     const ACE_EDITOR_CONTENT_ID = 'ace-editor-css-content';
+
+    /**
+     * @since 3.7.0
+     *
+     * @var string
+     */
+    const ONLINE_OFFICE_PAGE_SUFFIX = '_online_office';
+
+    /**
+     * @since 3.7.0
+     *
+     * @var string
+     */
+    const USE_ONLINE_OFFICE_ID = 'use_online_office';
+    
+    /**
+     * @since 3.7.0
+     *
+     * @var string
+     */
+    const ONLINE_OFFICE_AUTH_SECRET_KEY_ID = 'online_office_auth_secret_key';
+
+    /**
+     * @since 3.7.0
+     *
+     * @var string
+     */    
+    const ONLINE_OFFICE_MENU_TITLE_ID = 'online_office_menu_title';
     
     /**
      * @var MLMSoftAdminFrontend
@@ -62,17 +91,21 @@ class MLMSoftAdminPanel
     {
         /**
          * @since 3.6.6
+         * @since 3.7.0 Rename callback function.
          */
-        add_action('mlmsoft_admin_panel_register_pages', [$this, 'registerCheckoutCssPage'], 5);
+        add_action('mlmsoft_admin_panel_register_pages', [$this, 'registerAdminPanelPages'], 5);
+        
         /**
          * @since 3.6.6
          */
         add_action('admin_print_scripts', [$this, 'printScripts']); 
+        
         /**
          * @since 3.6.6
          */        
         add_action('admin_init', [$this, 'checkFormSubmit']);
         
+        //
         add_action('admin_init', [$this, 'registerSettings']);
         add_action('admin_menu', [$this, 'registerPages']);
     }
@@ -126,12 +159,22 @@ class MLMSoftAdminPanel
             )
         );
     }
-    
+ 
     /**
      * @since 3.6.6
+     * @since 3.7.0 Added `Online Office` submenu page.
      */
-    public function registerCheckoutCssPage($args)
+    public function registerAdminPanelPages($args)
     {
+        add_submenu_page( 
+            $args['menu_slug'], 
+            'Online Office', 
+            'Online Office', 
+            $args['capability'], 
+            $args['menu_slug'].self::ONLINE_OFFICE_PAGE_SUFFIX,
+            [$this, 'onlineOfficePageContent'],
+        );        
+        
         add_submenu_page( 
             $args['menu_slug'], 
             'Checkout CSS', 
@@ -144,20 +187,67 @@ class MLMSoftAdminPanel
     
     /**
      * @since 3.6.6
+     * @since 3.7.0 Added Online Office options submit handler.
      */
     public function checkFormSubmit()
     {
         // Handle the options form submit.
         // If data posted, the options will be updated, and page reloaded (so no continue to the next line).
-        $this->handleSubmit();        
+        if ( empty($_GET['page']) ) {
+            return;
+        }
+        
+        $page = sanitize_text_field($_GET['page']);
+        
+        if ( false !== strpos($page, self::CHECKOUT_CSS_PAGE_SUFFIX ) ) {
+            $this->handleCheckoutCssOptionsSubmit();        
+        } else if ( false !== strpos($page, self::ONLINE_OFFICE_PAGE_SUFFIX ) ) {
+            $this->handleOnlineOfficeOptionsSubmit();        
+        } 
+    }
+
+    /**
+     * Handle the `Save Changes` form submit.
+     *
+     * @since 3.7.0
+     */
+    protected function handleOnlineOfficeOptionsSubmit() 
+    {
+        // Check if there were any posted data before nonce verification.
+        if ( ! isset( $_POST[self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID] ) ) {
+            // No data.
+            return;
+        }
+        
+        // WP anti-hacks.
+        if ( ! current_user_can('manage_options') ) {
+            wp_die( 'Unauthorized user' );
+        }
+
+        check_admin_referer(self::NONCE_ACTION);
+
+        $secretKey = sanitize_text_field($_POST[self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID]);
+        $secretKey = trim($secretKey);
+        MLMSoftOptions::getInstance()->__set('onlineOfficeAuthSecretKey', $secretKey);
+
+        $menuItem = sanitize_text_field($_POST[self::ONLINE_OFFICE_MENU_TITLE_ID]);
+        $menuItem = trim($menuItem);
+        MLMSoftOptions::getInstance()->__set('onlineOfficeMenuTitle', $menuItem);
+        
+        $useOnlineOffice = false;
+        if ( isset($_POST[self::USE_ONLINE_OFFICE_ID]) && 'on' === $_POST[self::USE_ONLINE_OFFICE_ID] ) {
+            $useOnlineOffice = true;
+        }
+        MLMSoftOptions::getInstance()->__set('useOnlineOffice', $useOnlineOffice);        
     }
 
     /**
      * Handle the `Save Changes` form submit.
      *
      * @since 3.6.6
+     * @since 3.7.0 Rename function.
      */
-    protected function handleSubmit() 
+    protected function handleCheckoutCssOptionsSubmit() 
     {
         // Check if there were any posted data before nonce verification.
         $css_content_id = self::ACE_EDITOR_CONTENT_ID;
@@ -184,6 +274,51 @@ class MLMSoftAdminPanel
         }
         WCIntegrationOptions::getInstance()->__set('useCheckoutCss', $useCheckoutCss);
 	}    
+
+    /**
+     * @since 3.7.0
+     */    
+    public function onlineOfficePageContent()
+    {
+        $useOnlineOffice = MLMSoftOptions::getInstance()->useOnlineOffice;
+        $onlineOfficeAuthSecretKey = MLMSoftOptions::getInstance()->onlineOfficeAuthSecretKey;
+        $onlineOfficeMenuTitle = MLMSoftOptions::getInstance()->onlineOfficeMenuTitle;
+        
+        $checked = $useOnlineOffice ? 'checked="checked"' : '';
+        
+        $content  = '<div class="wrap">';
+        $content .=     '<h1>MLMSoft Integration: Online Office.</h1>';
+        $content .=     '<div id="mlmsoft-online-office-integration" style="margin-top: 1rem;" class="mlmsoft-options-page mlmsoft-online-office-integration">';
+        $content .=         '<form id="mlmsoft-online-office-form" method="post">';
+        $content .=             '<div class="field-wrapper use-online-office-field" style="font-size: 18px;margin-bottom: 16px;">';
+        $content .=                 '<input type="checkbox" name="'.self::USE_ONLINE_OFFICE_ID.'" id="'.self::USE_ONLINE_OFFICE_ID.'" '.$checked.' />';
+        $content .=                 'Enable integration with Online Office.';
+        $content .=             '</div>';
+        $content .=             '<div class="field-wrapper secret-key-field" style="display:flex;flex-direction:column;width:50%;margin-bottom: 16px;">';
+        $content .=                 '<label for="'.self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID.'" style="font-size: 1rem;">';
+        $content .=                 'Secret Key';
+        $content .=                 '</label>';
+        $content .=                 '<input type="password" name="'.self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID.'" id="'.self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID.'" value="'.$onlineOfficeAuthSecretKey.'" style="width: 600px;" />';
+        // $content .=                 '<input type="text" name="'.self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID.'" id="'.self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID.'" value="'.$onlineOfficeAuthSecretKey.'" style="width: 600px;" />';
+        $content .=             '</div>';
+        $content .=             '<div class="field-wrapper menu-title-field" style="display:flex;flex-direction:column;width:50%;margin-bottom: 16px;">';
+        $content .=                 '<label for="'.self::ONLINE_OFFICE_MENU_TITLE_ID.'" style="font-size: 1rem;">';
+        $content .=                 'My Account menu title';
+        $content .=                 '</label>';
+        $content .=                 '<input type="text" name="'.self::ONLINE_OFFICE_MENU_TITLE_ID.'" id="'.self::ONLINE_OFFICE_MENU_TITLE_ID.'" value="'.$onlineOfficeMenuTitle.'" style="width: 600px;" placeholder="Online Office" />';
+        $content .=             '</div>';        
+        $content .=             '<div class="field-wrapper nonce-field">';
+        $content .=                 wp_nonce_field(self::NONCE_ACTION, '_wpnonce', true, false);
+        $content .=             '</div>';
+        $content .=             '<div class="submit-button" style="">';
+        $content .=                 get_submit_button(__('Save'));
+        $content .=             '</div>';
+        $content .=         '</form>';
+        $content .=     '</div><!-- .mlmsoft-online-office-integration -->';
+        $content .= '</div><!-- .wrap -->';
+        
+        echo $content;        
+    }
     
     /**
      * @since 3.6.6
@@ -197,13 +332,13 @@ class MLMSoftAdminPanel
         
         $content  = '<div class="wrap">';
         $content .=     '<h1>MLMSoft Integration: CSS for checkout page.</h1>';
-        $content .=     '<div id="mlmsoft-checkout-css" style="margin-top: 1rem;" class="mlmsoft-checkout-css">';
+        $content .=     '<div id="mlmsoft-checkout-css" style="margin-top: 1rem;" class="mlmsoft-options-page mlmsoft-checkout-css">';
         $content .=         '<form id="mlmsoft-checkout-css-form" method="post">';
         $content .=             '<div style="font-size: 18px;">';
         $content .=                 '<input type="checkbox" name="'.self::USE_CHECKOUT_CSS_ID.'" id="'.self::USE_CHECKOUT_CSS_ID.'" '.$checked.' />';
         $content .=                 'Enable the use of custom CSS on the checkout page.';
         $content .=             '</div>';
-        $content .=             '<div id="ace-editor-css" name="ace-editor-css" style="top:1rem;width:50%;height:600px;">';
+        $content .=             '<div id="ace-editor-css" style="top:1rem;width:50%;height:600px;">';
         $content .=                 $checkoutCss;
         $content .=             '</div>';
         $content .=             '<div class="">';

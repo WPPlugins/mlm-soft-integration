@@ -2,7 +2,7 @@
 Contributors: mlmsoft
 Tags: network marketing, MLM, direct sales, multi level marketing, mlm-soft.com
 Requires at least: 4.7
-Tested up to: 6.6
+Tested up to: 6.7
 Requires PHP: 5.6
 License: GPLv2 or later
 
