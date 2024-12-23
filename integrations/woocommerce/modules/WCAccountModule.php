@@ -13,6 +13,7 @@ use MLMSoft\integrations\woocommerce\models\user\MLMSoftRemoteWCUser;
 use MLMSoft\integrations\woocommerce\WCIntegration;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
 use MLMSoft\integrations\woocommerce\modules\WCCheckoutModule; // @since 3.6.2
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\MLMSoftEWalletGateway; // @since 3.7.1
 use WP_Error;
 
 class WCAccountModule
@@ -40,6 +41,11 @@ class WCAccountModule
         $this->mlmsoftPlugin = $mlmsoftPlugin;
         $this->options = $options;
 
+        /**
+         * @since 3.7.1
+         */
+        add_filter('woocommerce_registration_errors', array($this, 'checkPaymentMethod'), 9, 3);
+        
         add_filter('woocommerce_registration_errors', array($this, 'checkRegistrationPossibility'), 10, 3);
         add_filter('woocommerce_new_customer_data', array($this, 'newCustomerData'), 100, 2);
         add_action('woocommerce_created_customer', array($this, 'createdCustomer'), 10, 3);
@@ -80,6 +86,40 @@ class WCAccountModule
         woocommerce_form_field(WCIntegration::SPONSOR_ID_FIELD_NAME, $field, $value);		
     }
 
+    /**
+     * Check the payment method before registering a new user on the checkout page 
+     * to prevent the user and order from being created when the "Pay with bonus" option is selected.
+     *
+     * @since 3.7.1
+     *
+     * @param WP_Error $errors
+     * @param string $username
+     * @param string $email
+     * @return mixed
+     */
+    public function checkPaymentMethod($errors, $username, $email)
+    {
+        if ( is_checkout() ) {
+            
+            if ( ! empty($_POST['payment_method']) && $_POST['payment_method'] === MLMSoftEWalletGateway::GATEWAY_ID ) {
+                
+                /**
+                 * @see mlm-soft-integration\integrations\woocommerce\paymentGateways\eWallet\MLMSoftEWalletGateway.php
+                 */
+                $message = apply_filters(
+                    'mlmsoft_integration_checkout_ewallet_payments_message', 
+                    MLMSoftPlugin::translate('This payment system is not meant for direct payments.')
+                ); 
+                
+                if( ! empty($message) ) {    
+                    $errors->add('error', $message, 'error');
+                }
+            }
+        }
+        
+        return $errors;
+    }
+    
     /**
      * @param WP_Error $errors
      * @param string $username

@@ -2,6 +2,14 @@
 
 ## Changelog ##
 
+## 2024-12-23 - version 3.7.1
+* EWalletApi: Added filter before creating a coupon.
+* EWalletCartModule: Added filter for customizing translation.
+* EWalletOrder: Fixed getting $operationTypeId.
+* WCAccountModule: Added checking the payment method.
+* WCAccountModule: Added filter for customizing translation.
+* MLMSoftEWalletGateway: Added filter for customizing translation.
+
 ## 2024-11-27 - version 3.7.0
 * Added WCOnlineOfficeModule.
 * Tested up WP to: 6.7

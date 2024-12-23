@@ -85,6 +85,71 @@ class EWalletApi
             $this->sendError(MLMSoftPlugin::translate('Amount must be less than {{maxAmount}}', ['maxAmount' => $maxAmount]));
         }
         $accountId = $this->getAccountId();
+        
+        /**
+         * Added filter before creating a coupon.
+         *
+         * @since 3.7.1
+         */
+        $origin = 'checkout';
+        $orderPayOption = get_option('woocommerce_checkout_pay_endpoint', 'order-pay');
+        $referer = isset($_SERVER['HTTP_REFERER']) ? sanitize_text_field($_SERVER['HTTP_REFERER']) : '';    
+        if (false !== strpos($referer, $orderPayOption)) {
+            parse_str($referer, $parsed);
+            if ( ! empty($parsed['key']) ) {
+                $orderKey = $parsed['key'];
+                $order_id = wc_get_order_id_by_order_key($orderKey);
+                $order = wc_get_order($order_id);
+                if ($order) {
+                    $origin = 'checkout/order-pay';
+                } else {
+                    $origin = false;
+                }
+            }
+        }
+        
+        $total = 0;
+        $subtotal = 0;
+        $shipping_total = 0;
+        if ( $origin ) {
+            if ( 'checkout' == $origin ) {
+                $total = WC()->cart->total;
+                $subtotal = WC()->cart->subtotal;
+                $shipping_total = WC()->cart->get_shipping_total();        
+            } else {
+                $total = $order->get_total();
+                $subtotal = $order->get_subtotal();
+                $shipping_total = $order->get_shipping_total();
+            }                
+        }
+        
+        $attrs = [
+            'handler'   => 'pay-with-bonuses',
+            'accountId' => $accountId,
+            'amount'    => $amount,
+            'maxAmount' => $maxAmount,
+            'total'     => $total,
+            'subtotal'  => $subtotal,
+            'shipping_total' => $shipping_total,
+            'walletId'       => $walletId,
+            'origin'         => $origin,
+            'orderId'        => $origin == 'checkout/order-pay' ? $order->get_id() : false
+        ];
+        
+        /**
+         * Allow 3rd parties to short circuit the logic and return their own value.
+         */
+        $response = apply_filters('mlmsoft_integration_coupon_create', null, $attrs);
+        
+        if ( ! is_null($response) ) {
+            if ( is_wp_error($response) ) {
+                $this->sendError($response->get_error_message());
+            } elseif ( is_array($response) || is_string($response) ) {
+                return $response;
+            }
+            return true;
+        }
+        
         $coupon = EWalletCoupon::create($accountId, $walletId, $amount, EWalletCouponModule::E_WALLET_EXPIRATION_TIME);
         try {
             EWalletCartHelper::getInstance()->applyEWalletCoupon($coupon);

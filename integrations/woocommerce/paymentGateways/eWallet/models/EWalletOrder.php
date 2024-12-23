@@ -26,7 +26,13 @@ class EWalletOrder extends MLMSoftWCOrder
     {
         $accountId = $this->getCurrentAccountId();
         $coupon = EWalletCouponModule::prepareCoupon($coupon, $accountId);
-        $operationTypeId = $this->couponModule->getPayWalletOperationTypeId();
+        
+        /**
+         * @since 3.7.1 Fixed getting $operationTypeId.
+         * $operationTypeId = $this->couponModule->getPayWalletOperationTypeId();
+         */
+        $operationTypeId = EWalletCouponModule::getInstance()->getPayWalletOperationTypeId();
+        
         try {
             $coupon->payFromWallet($operationTypeId);
         } catch (Exception $exception) {

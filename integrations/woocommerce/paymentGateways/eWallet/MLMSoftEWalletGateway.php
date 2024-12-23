@@ -153,6 +153,14 @@ class MLMSoftEWalletGateway extends WC_Payment_Gateway
 
     public function process_payment($order_id)
     {
-        wc_add_notice(MLMSoftPlugin::translate('This payment system is not meant for direct payments.'), 'error');
+        /**
+         * @since 3.7.1 Added filter.
+         */
+        $message = apply_filters(
+            'mlmsoft_integration_checkout_ewallet_payments_message', 
+            MLMSoftPlugin::translate('This payment system is not meant for direct payments.')
+        );
+        
+        wc_add_notice($message);
     }
 }
