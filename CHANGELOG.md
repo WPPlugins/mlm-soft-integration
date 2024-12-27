@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2024-12-27 - version 3.7.2
+* Added `simple-number-input` prop for EWallet payment component.
+* Added filter the properties for EWallet payment component.
+
 ## 2024-12-23 - version 3.7.1
 * EWalletApi: Added filter before creating a coupon.
 * EWalletCartModule: Added filter for customizing translation.
