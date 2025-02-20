@@ -18,7 +18,12 @@ class MLMSoftWallet
 
     public function getAllWallets()
     {
-        return $this->mlmsoftPlugin->api2->execGet('wallet/get-list');
+        /**
+         * @obsolete 
+         * @since 3.8.0
+         */
+        // return $this->mlmsoftPlugin->api2->execGet('wallet/get-list');
+        _deprecated_function(__FUNCTION__, '3.8.0', 'methods API v.3');
     }
 
     public function getWalletsBalance($accountId)

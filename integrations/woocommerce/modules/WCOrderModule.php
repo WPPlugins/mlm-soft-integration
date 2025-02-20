@@ -104,7 +104,12 @@ class WCOrderModule
         if ($this->options->useDocuments) {
             $wcOrder = new MLMSoftWCOrder($orderId);
         } else {
-            $wcOrder = new MLMSoftV2WCOrder($orderId);
+            /**
+             * @obsolete 
+             * @since 3.8.0
+             */
+            // $wcOrder = new MLMSoftV2WCOrder($orderId);
+            return;
         }
 
         if ('wc-' . $statusTo == $orderStatus) {

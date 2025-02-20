@@ -2,6 +2,15 @@
 
 ## Changelog ##
 
+## 2025-02-20 - version 3.8.2
+* Added class `deprecated-api2` to properly manage element visibility.
+
+## 2025-02-17 - version 3.8.1
+* Update deploy.sh
+
+## 2025-01-31 - version 3.8.0
+* Deprecated Api2.
+
 ## 2024-12-27 - version 3.7.2
 * Added `simple-number-input` prop for EWallet payment component.
 * Added filter the properties for EWallet payment component.

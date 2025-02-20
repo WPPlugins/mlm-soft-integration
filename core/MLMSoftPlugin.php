@@ -34,7 +34,11 @@ class MLMSoftPlugin
     /**
      * @var MLMSoftApi2
      */
-    public $api2;
+    /**
+     * @obsolete 
+     * @since 3.8.0
+     */
+    // public $api2;
 
     /**
      * @var MLMSoftApi3
@@ -53,7 +57,12 @@ class MLMSoftPlugin
     {
         $this->options = new MLMSoftOptions();
         $this->admin = new MLMSoftAdminPanel($this->options);
-        $this->api2 = new MLMSoftApi2($this->options);
+        
+        /**
+         * @obsolete 
+         * @since 3.8.0
+         */
+        // $this->api2 = new MLMSoftApi2($this->options);
         $this->api3 = new MLMSoftApi3($this->options);
 
         $this->registerHooks();
