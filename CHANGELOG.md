@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2025-02-21 - version 3.8.3
+* Added the ability to go from the registration page to the OnlineOffice immediately after registration.
+
 ## 2025-02-20 - version 3.8.2
 * Added class `deprecated-api2` to properly manage element visibility.
 

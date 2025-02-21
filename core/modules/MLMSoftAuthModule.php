@@ -69,14 +69,29 @@ class MLMSoftAuthModule
             return;
         }
 
-        if ( isset($_GET['incorrect_credentials']) ) {
+        /**
+         * Added `is_user_logged_in` function.
+         *
+         * @since 3.8.3
+         */
+        if ( isset($_GET['incorrect_credentials']) && ! is_user_logged_in() ) {
             wc_add_notice( 
-                'Login or password is incorrect',					 
+                __('Login or password is incorrect', 'mlmsoft'),					 
                 'notice'
             );
         }
 
         if( isset($_GET['username']) && isset($_GET['token']) ) {
+            
+            /**
+             * @since 3.8.3
+             */
+            if ( is_user_logged_in() ) {
+                $query = '?'.$_SERVER['QUERY_STRING'];
+                $urlPiece = str_replace($query, '', $_SERVER['REQUEST_URI']);
+                wp_redirect( home_url( trim($urlPiece, '/') ) );
+                exit;                
+            }
             
             $username = sanitize_email($_GET['username']);
             $this->remoteUserAuth = true;

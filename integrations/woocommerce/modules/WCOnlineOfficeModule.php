@@ -63,9 +63,30 @@ class WCOnlineOfficeModule
              * @see woocommerce\includes\wc-page-functions.php
              */				 
             add_filter( 'woocommerce_get_endpoint_url', array($this, 'getEndpointUrl'), 10, 4 );
+            
+            /**
+             * @since 3.8.3
+             *
+             * @see woocommerce\includes\wc-user-functions.php
+             */
+            add_action('woocommerce_created_customer', [$this, 'createdCustomer'], 11, 3);
         }
     }
 
+    /**
+     * @since 3.8.3
+     */
+    public function createdCustomer($user_id, $newUser, $password_generated) 
+    {
+        $this->updateUserMeta(
+            $user_id, 
+            [
+                'password' => $newUser['user_pass'], 
+                'login' => $newUser['user_email']
+            ]
+        );
+    }
+    
     /**
      * Check if the timeout has expired.
      *
@@ -73,6 +94,11 @@ class WCOnlineOfficeModule
      */		
     protected function isTransientExpired($transient) 
     {
+        if ( 0 ) {
+            // @debug action
+            return true;
+        }
+        
         if ( ! isset($transient['timeout']) ) {
             return true;
         }
@@ -161,11 +187,7 @@ class WCOnlineOfficeModule
                     $tokens = array_merge($transient, $refreshed_tokens);
                     $expiration = HOUR_IN_SECONDS * 2; // 30 @debug
                     $tokens['timeout'] = time() + $expiration;
-                    update_user_meta( 
-                        $this->localUser->data->ID, 
-                        $this->getTransientKey(),  
-                        $tokens
-                    );
+                    $this->updateUserMeta($this->localUser->data->ID, $tokens);
                 }
             } else {
                 $tokens = $transient;
@@ -179,11 +201,7 @@ class WCOnlineOfficeModule
             if ( $tokens ) {
                 $expiration = HOUR_IN_SECONDS * 2; // 30 @debug
                 $tokens['timeout'] = time() + $expiration;
-                update_user_meta( 
-                    $this->localUser->data->ID, 
-                    $this->getTransientKey(),  
-                    $tokens
-                );
+                $this->updateUserMeta($this->localUser->data->ID, $tokens);
             }
         }
         
@@ -308,7 +326,8 @@ class WCOnlineOfficeModule
                 $_url = trailingslashit($_url);
 
                 $_url  = $_url.'#auth(';
-                $_url .= $tokens['accessToken'].','.$tokens['refreshToken'].','.$tokens['remoteAuthKey'];
+                $_url .= $tokens['accessToken'].','.$tokens['refreshToken'];
+                $_url .= ','.$tokens['remoteAuthKey'];
                 $_url .= ')';			
             }
         }
@@ -321,13 +340,30 @@ class WCOnlineOfficeModule
      */
     public function authSuccess($user, $localUser, $password) 
     {
-        update_user_meta( 
+        /**
+         * @since 3.8.3
+         */
+        $this->updateUserMeta(
             $localUser->data->ID, 
-            $this->getTransientKey(),  
-            array('password'=>$password, 'login'=>$localUser->data->user_email)
+            [
+                'password' => $password, 
+                'login' => $localUser->data->user_email
+            ]
         );
         
         return $user;
+    }
+
+    /**
+     * @since 3.8.3
+     */
+    protected function updateUserMeta($user_id, $attr = [])
+    {
+        update_user_meta( 
+            $user_id, 
+            $this->getTransientKey(),  
+            $attr
+        );
     }
 
 }
