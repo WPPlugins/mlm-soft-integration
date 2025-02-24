@@ -3,10 +3,10 @@
 /*
 Plugin Name: MLM Soft Integration
 Description: WP integration with mlm-soft.com cloud platform
-Version: 3.8.3
+Version: 3.8.4
 Author: MLM Soft Ltd.
 Author URI: https://mlm-soft.com
-Text Domain: mlmsoft
+Text Domain: mlmsoft-integration
 License: GPLv2
 */
 

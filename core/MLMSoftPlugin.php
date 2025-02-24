@@ -21,7 +21,13 @@ class MLMSoftPlugin
     const PLUGIN_BASE_NAME = 'mlm-soft-integration/mlm-soft-integration.php';
     const PLUGIN_PREFIX = 'mlmsoft_v3_';
     const PLUGIN_SESSION_KEY = 'mlmsoft';
-    const TRANSLATION_DOMAIN = 'mlmsoft_v3_plugin';
+    
+    /**
+     * Const TRANSLATION_DOMAIN changed from 'mlmsoft_v3_plugin' to 'mlmsoft-integration'.
+     *
+     * @since 3.8.4
+     */
+    const TRANSLATION_DOMAIN = 'mlmsoft-integration';
     const REFERRAL_COOKIE_NAME = 'referral';
 
     const FILTER_INTEGRATIONS = self::PLUGIN_PREFIX . '_integrations';
@@ -69,7 +75,14 @@ class MLMSoftPlugin
         $this->registerIntegrations();
         $this->registerBlocks();
 
-        load_theme_textdomain(self::TRANSLATION_DOMAIN, plugin_dir_path(MLMSOFT_V3_PLUGIN_FILE) . 'languages');
+        /**
+         * @since 3.8.4
+         */
+        load_plugin_textdomain( 
+            self::TRANSLATION_DOMAIN, 
+            false, 
+            dirname( plugin_basename( MLMSOFT_V3_PLUGIN_FILE) ) . '/languages' 
+        );
     }
 
     public function registerIntegrations()
@@ -218,6 +231,15 @@ class MLMSoftPlugin
      */
     public static function translate($message, $params = [])
     {
+        /**
+         * @since 3.8.4
+         */
+        $filtered_message = apply_filters('mlmsoft_integration_translate', null, $message, $params);
+        
+        if ( ! is_null($filtered_message) ) {
+            return $filtered_message;
+        }
+        
         $translatedMessage = __($message, self::TRANSLATION_DOMAIN);
         if (is_array($params)) {
             foreach ($params as $key => $value) {

@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Loco-Version: 2.6.1; wp-6.0\n"
-"X-Domain: mlmsoft_v3_plugin"
+"X-Domain: mlmsoft-integration"
 
 msgid "https://mlm-soft.com"
 msgstr ""
@@ -166,4 +166,13 @@ msgid "Pos order created. Document id: {{documentId}}"
 msgstr ""
 
 msgid "You should %1sEnable coupons%2s to start using"
+msgstr ""
+
+msgid "Payment from bonus wallet"
+msgstr ""
+
+msgid "Please select the wallet"
+msgstr ""
+
+msgid "Balance"
 msgstr ""

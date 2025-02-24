@@ -2,6 +2,11 @@
 
 ## Changelog ##
 
+## 2025-02-24 - version 3.8.4
+* Changed text domain.
+* Updated po/mo files.
+* Add `mlmsoft_integration_translate` filter [class `MLMSoftPlugin`].
+
 ## 2025-02-21 - version 3.8.3
 * Added the ability to go from the registration page to the OnlineOffice immediately after registration.
 
