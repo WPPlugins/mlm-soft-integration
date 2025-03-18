@@ -2,6 +2,16 @@
 
 ## Changelog ##
 
+## 2025-03-17 - version 3.9.1
+* Updated Extra Options admin page.
+* Added support for external modules to prevent conflicts.
+* Added translations.
+
+## 2025-03-12 - version 3.9.0
+* Added Extra Options admin page.
+* Added support for Woocommerce blocks on the checkout page.
+* New translations added.
+
 ## 2025-02-24 - version 3.8.4
 * Changed text domain.
 * Updated po/mo files.

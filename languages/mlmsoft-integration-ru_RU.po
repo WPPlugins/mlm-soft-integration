@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: MLM Soft Integration\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-05-28 10:52+0000\n"
-"PO-Revision-Date: 2025-02-23 10:57+0700\n"
+"PO-Revision-Date: 2025-03-16 16:50+0700\n"
 "Last-Translator: \n"
 "Language-Team: Русский\n"
 "Language: ru_RU\n"
@@ -179,3 +179,33 @@ msgstr "Пожалуйста, выберите кошелёк"
 
 msgid "Balance"
 msgstr "Баланс"
+
+msgid "Maximum amount for payment from a wallet"
+msgstr "Максимальная сумма оплаты с кошелька"
+
+msgid "Enter the amount"
+msgstr "Введите сумму"
+
+msgid "The amount must be less than or equal to"
+msgstr "Сумма должна быть меньше или равна"
+
+msgid "Wallet balance exceeded"
+msgstr "Баланс кошелька превышен"
+
+msgid "Pay"
+msgstr "Оплатить"
+
+msgid "No E-Wallets available"
+msgstr "Нет кошельков доступных для оплаты"
+
+msgid "There is nothing to pay with"
+msgstr "На балансе кошелька нет средств"
+
+msgid "Error loading payment info"
+msgstr "Ошибка загрузки платёжной информации"
+
+msgid "Amount must be less than"
+msgstr "Сумма должна быть меньше"
+
+msgid "Discount"
+msgstr "E-Wallet"

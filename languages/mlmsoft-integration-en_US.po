@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: MLM Soft Integration\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-05-28 10:52+0000\n"
-"PO-Revision-Date: 2025-02-23 10:57+0700\n"
+"PO-Revision-Date: 2025-03-16 16:48+0700\n"
 "Last-Translator: \n"
 "Language-Team: English (United States)\n"
 "Language: en_US\n"
@@ -178,3 +178,33 @@ msgstr "Please select the wallet"
 
 msgid "Balance"
 msgstr "Balance"
+
+msgid "Maximum amount for payment from a wallet"
+msgstr "Maximum amount for payment from a wallet"
+
+msgid "Enter the amount"
+msgstr "Enter the amount"
+
+msgid "The amount must be less than or equal to"
+msgstr "The amount must be less than or equal to"
+
+msgid "Wallet balance exceeded"
+msgstr "Wallet balance exceeded"
+
+msgid "Pay"
+msgstr "Pay"
+
+msgid "No E-Wallets available"
+msgstr "No E-Wallets available"
+
+msgid "There is nothing to pay with"
+msgstr "There is nothing to pay with"
+
+msgid "Error loading payment info"
+msgstr "Error loading payment info"
+
+msgid "Amount must be less than"
+msgstr "Amount must be less than"
+
+msgid "Discount"
+msgstr "E-Wallet"

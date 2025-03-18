@@ -9,6 +9,7 @@ use MLMSoft\integrations\woocommerce\modules\WCAccountModule;
 use MLMSoft\integrations\woocommerce\modules\WCCheckoutModule;
 use MLMSoft\integrations\woocommerce\modules\WCOrderModule;
 use MLMSoft\integrations\woocommerce\modules\WCPaymentModule;
+use MLMSoft\integrations\woocommerce\modules\WCPaymentBlockModule; // @since 3.9.0
 use MLMSoft\integrations\woocommerce\modules\WCOnlineOfficeModule; // @since 3.7.0
 use WC_Checkout;
 
@@ -60,5 +61,6 @@ class WCIntegration extends MLMSoftIntegrationBase
         new WCCheckoutModule();
         new WCOrderModule($this->mlmsoftPlugin, $this->options);
         new WCPaymentModule();
+        new WCPaymentBlockModule(); // @since 3.9.0
     }
 }

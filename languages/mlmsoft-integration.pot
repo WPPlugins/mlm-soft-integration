@@ -176,3 +176,33 @@ msgstr ""
 
 msgid "Balance"
 msgstr ""
+
+msgid "Maximum amount for payment from a wallet"
+msgstr ""
+
+msgid "Enter the amount"
+msgstr ""
+
+msgid "The amount must be less than or equal to"
+msgstr ""
+
+msgid "Wallet balance exceeded"
+msgstr ""
+
+msgid "Pay"
+msgstr ""
+
+msgid "No E-Wallets available"
+msgstr ""
+
+msgid "There is nothing to pay with"
+msgstr ""
+
+msgid "Error loading payment info"
+msgstr ""
+
+msgid "Amount must be less than"
+msgstr ""
+
+msgid "Discount"
+msgstr ""

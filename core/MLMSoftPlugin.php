@@ -3,6 +3,7 @@
 namespace MLMSoft\core;
 
 use MLMSoft\admin\MLMSoftAdminPanel;
+use MLMSoft\admin\MLMSoftAdminExtraPanel; // @since 3.9.0
 use MLMSoft\core\api\api2\MLMSoftApi2;
 use MLMSoft\core\api\api3\MLMSoftApi3;
 use MLMSoft\core\base\MLMSoftIntegrationBase;
@@ -57,12 +58,24 @@ class MLMSoftPlugin
      */
     private $admin;
 
+    /**
+     * @var MLMSoftAdminExtraPanel
+     *
+     * @since 3.9.0
+     */
+    private $adminExtraPanel;
+
     private static $session;
 
     public function __construct()
     {
         $this->options = new MLMSoftOptions();
         $this->admin = new MLMSoftAdminPanel($this->options);
+        
+        /**
+         * @since 3.9.0
+         */
+        $this->adminExtraPanel = new MLMSoftAdminExtraPanel();
         
         /**
          * @obsolete 

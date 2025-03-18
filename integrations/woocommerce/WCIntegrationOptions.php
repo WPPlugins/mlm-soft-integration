@@ -6,7 +6,10 @@ use MLMSoft\core\base\WPOptionsBase;
 use MLMSoft\core\MLMSoftPlugin;
 
 /**
- * @since 3.6.6 Added properties: `use_checkout_css`, `checkout_css`.
+ * @since 3.6.6 Added properties: `useCheckoutCss`, `checkoutCss`.
+ */
+/**
+ * @since 3.9.0 Added properties: `wooCheckoutBlockSupportEnabled`.
  */
 
 /**
@@ -17,6 +20,7 @@ use MLMSoft\core\MLMSoftPlugin;
  * @property string $registrationSponsorFieldAttribute [registration_sponsor_field_attribute]
  * @property boolean $useCheckoutCss (false) [use_checkout_css]
  * @property string $checkoutCss [checkout_css]
+ * @property boolean $wooCheckoutBlockSupportEnabled (false) [woo_checkout_block_support_enabled]
  * @property array $volumeProductFields [volume_product_fields]
  * @property boolean $useDocuments (false) [use_documents]
  * @property string $createOrderDocument [create_order_doc]

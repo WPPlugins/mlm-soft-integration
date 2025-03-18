@@ -51,6 +51,7 @@ class MLMSoftAdminPanel
 
     /**
      * @since 3.7.0
+     * @since 3.9.0 obsolete
      *
      * @var string
      */
@@ -58,6 +59,7 @@ class MLMSoftAdminPanel
     
     /**
      * @since 3.7.0
+     * @since 3.9.0 obsolete
      *
      * @var string
      */
@@ -65,6 +67,7 @@ class MLMSoftAdminPanel
 
     /**
      * @since 3.7.0
+     * @since 3.9.0 obsolete
      *
      * @var string
      */    
@@ -234,6 +237,8 @@ window.addEventListener('DOMContentLoaded', function() {
      */
     public function registerAdminPanelPages($args)
     {
+        // @since 3.9.0 obsolete
+        /**
         add_submenu_page( 
             $args['menu_slug'], 
             'Online Office', 
@@ -242,6 +247,7 @@ window.addEventListener('DOMContentLoaded', function() {
             $args['menu_slug'].self::ONLINE_OFFICE_PAGE_SUFFIX,
             [$this, 'onlineOfficePageContent'],
         );        
+        // */
         
         add_submenu_page( 
             $args['menu_slug'], 
@@ -278,6 +284,7 @@ window.addEventListener('DOMContentLoaded', function() {
      * Handle the `Save Changes` form submit.
      *
      * @since 3.7.0
+     * @since 3.9.0 obsolete
      */
     protected function handleOnlineOfficeOptionsSubmit() 
     {
@@ -345,6 +352,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     /**
      * @since 3.7.0
+     * @since 3.9.0 obsolete
      */    
     public function onlineOfficePageContent()
     {

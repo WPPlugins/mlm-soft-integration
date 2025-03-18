@@ -5,6 +5,7 @@ namespace MLMSoft\integrations\woocommerce\paymentGateways\eWallet\models;
 use Exception;
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\core\models\user\MLMSoftLocalUser;
+use MLMSoft\integrations\woocommerce\WCIntegrationOptions; // @since 3.9.0
 use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletCouponModule;
 use MLMSoft\traits\SingletonTrait;
 use WC_Cart;
@@ -105,6 +106,24 @@ class EWalletCartHelper
             }
 
             $coupon->delete();
+        } else {
+            
+            if ( WCIntegrationOptions::getInstance()->wooCheckoutBlockSupportEnabled ) {
+                
+                /**
+                 * Cart is empty on checkout page when using block editor.
+                 * @since 3.9.0
+                 */
+                $accountId = self::getCurrentAccountId();
+                $coupon = EWalletCouponModule::prepareCoupon($coupon, $accountId, true);     
+                $operationTypeId = $this->couponModule->getCancelPaymentWalletOperationTypeId(); 
+                try {
+                    $coupon->cancelPayment($operationTypeId);  
+                } catch (Exception $exception) {
+                    throw $exception;
+                }
+                $coupon->delete();
+            }
         }
     }
 
