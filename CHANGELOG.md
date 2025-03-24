@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2025-03-24 - version 3.9.2
+* EWalletApi: Added shipping tax to `shipping_total` property before creating coupon.
+
 ## 2025-03-17 - version 3.9.1
 * Updated Extra Options admin page.
 * Added support for external modules to prevent conflicts.

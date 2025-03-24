@@ -113,13 +113,32 @@ class EWalletApi
         $shipping_total = 0;
         if ( $origin ) {
             if ( 'checkout' == $origin ) {
+                
                 $total = WC()->cart->total;
                 $subtotal = WC()->cart->subtotal;
-                $shipping_total = WC()->cart->get_shipping_total();        
+                $shipping_total = WC()->cart->get_shipping_total();
+                
+                /**
+                 * @since 3.9.2
+                 */
+                $shipping_total_tax = WC()->cart->get_shipping_tax();
+                if ( $shipping_total_tax > 0 ) {
+                    $shipping_total += $shipping_total_tax;
+                }
+                
             } else {
+                
                 $total = $order->get_total();
                 $subtotal = $order->get_subtotal();
                 $shipping_total = $order->get_shipping_total();
+                
+                /**
+                 * @since 3.9.2
+                 */
+                $shipping_total_tax = $order->get_shipping_tax();
+                if ( $shipping_total_tax > 0 ) {
+                    $shipping_total += $shipping_total_tax;
+                }
             }                
         }
         
