@@ -50,8 +50,55 @@ class EWalletCouponFrontend
          * @see wp-admin\includes\class-wp-posts-list-table.php
          */
         add_action('post_row_actions', [$this, 'manageCouponActions'], 10, 2);
+        
+        /**
+         * @since 3.9.4
+         */
+        add_action('admin_print_footer_scripts', [$this, 'printFooterScripts']); 
 
         $this->adminComponentLoader = new AdminComponentLoader();
+    }
+
+    /**
+     * @since 3.9.4
+     */
+    public function printFooterScripts()
+    {
+        global $post, $pagenow;
+
+        if ( ! in_array($pagenow, ['post.php']) ) {
+            return;
+        }
+ 
+        if ($post->post_type !== $this->couponPostType) {
+            return;
+        }
+ 
+        if ( ! EWalletCoupon::isEWalletCoupon($post->post_name) ) {
+            /**
+             * Coupon is not connected to the e-wallet.
+             */
+            return;
+        }
+
+        $coupon = new WC_Coupon($post->post_name);
+
+        if ( $this->hasUserManageCouponRole() && $coupon->get_usage_count() < $coupon->get_usage_limit() ) {
+            return;
+        }
+
+		?>
+<script type='text/javascript'>
+    /* <![CDATA[ */
+    if ('function' === typeof jQuery) {
+        let removeElems = ['#major-publishing-actions', '.edit-post-status', '.edit-visibility', '.edit-timestamp', '#free_shipping'];
+        removeElems.map((elem)=>{jQuery(elem).remove()});
+        let disableElems = ['#title','#discount_type','#coupon_amount','#expiry_date'];
+        disableElems.map((elem)=>{jQuery(elem).attr('disabled',true).css({'color':'#000'})});
+    }
+    /* ]]> */
+</script><?php    
+    
     }
 
     /**

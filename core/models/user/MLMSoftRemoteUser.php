@@ -11,6 +11,13 @@ use WP_Error;
 class MLMSoftRemoteUser
 {
     /**
+     * @since 3.9.4
+     */
+    const ACTIVE_ACCOUNT   = 1;
+    const DISABLED_ACCOUNT = 2;
+    const DELETED_ACCOUNT  = 3;
+    
+    /**
      * @var array
      */
     private $mlmsoftAccount;
@@ -55,8 +62,48 @@ class MLMSoftRemoteUser
         return new static(self::loadUserDataByToken($token));
     }
 
+    /**
+     * @since 3.9.4
+     */
+    private static function getAccountStatusId($login, $mlmSoftPlugin = false): bool | int
+    {
+        global $wpdb;
+
+        if ( ! $mlmSoftPlugin ) {
+            $mlmSoftPlugin = MLMSoftPlugin::getInstance();
+        }
+        
+        $metaKey = MLMSoftLocalUser::ACCOUNT_ID_META_KEY;
+        
+        $prefix = $wpdb->prefix;
+        $query  = $wpdb->prepare("SELECT {$prefix}usermeta.meta_value FROM {$prefix}users 
+                INNER JOIN {$prefix}usermeta ON ( {$prefix}users.ID = {$prefix}usermeta.user_id ) 
+                WHERE 1=1 AND ( {$prefix}usermeta.meta_key = %s ) AND 
+                (user_login LIKE %s OR user_email LIKE %s)",
+                $metaKey,
+                $login,
+                $login
+            );
+        
+        $accountId = $wpdb->get_col($query);
+
+        $accountStatusId = false;    
+        if ( ! empty($accountId) && isset($accountId[0]) && (int) $accountId[0] > 0 ) {
+            
+            $accountId = $accountId[0];
+            $accountStatus = $mlmSoftPlugin->api3->get("account/$accountId/profile/account_status_id");
+            if ( isset($accountStatus['value'], $accountStatus['value']['raw']) ) {
+                $accountStatusId = (int) $accountStatus['value']['raw'];
+            }
+        }
+        
+        return $accountStatusId;
+    }
+    
     public static function loadByLoginAndPass($login, $password)
     {
+        global $wpdb;
+        
         $mlmSoftPlugin = MLMSoftPlugin::getInstance();
         try {
             $loginResponse = $mlmSoftPlugin->api3->post('auth/login', [
@@ -65,12 +112,23 @@ class MLMSoftRemoteUser
                 'networkAccount' => true
             ]);
         } catch (Exception $e) {
+
+            /**
+             * @since 3.9.4
+             */
+            $accountStatusId = self::getAccountStatusId($login, $mlmSoftPlugin);
+            if ($accountStatusId) {
+                if ( in_array($accountStatusId, [self::DISABLED_ACCOUNT, self::DELETED_ACCOUNT]) ) {
+                    $message =  MLMSoftPlugin::translate('Your account access is restricted. Please contact website administrator.');
+                }
+            }
+
             $errors = new WP_Error();
             
             /**
              * @since 3.6.5
              */
-            $message = $e->getMessage();
+            $message = $message ?? $e->getMessage();
             if ( $message === 'Login or password is incorrect' ) {
                 /**
                  * Translation @see wp-includes\pluggable.php

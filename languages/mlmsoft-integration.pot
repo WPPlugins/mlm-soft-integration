@@ -206,3 +206,6 @@ msgstr ""
 
 msgid "Discount"
 msgstr ""
+
+msgid "Your account access is restricted. Please contact website administrator."
+msgstr ""

@@ -2,6 +2,11 @@
 
 ## Changelog ##
 
+## 2025-06-08 - version 3.9.4
+* Updated `EWalletCouponFrontend` class. See an issue [MLM-3029] [EWalletCouponFrontend.php]
+* Block login for user blocked in NRM [MLM-3033]. [MLMSoftRemoteUser.php]
+* Updated translations.
+
 ## 2025-06-04 - version 3.9.3
 * Fixed an issue [MLM-3029] with cancel of coupon for completed orders. [EWalletCouponFrontend.php]
 * Added localization for the payment module. [WCPaymentModule.php]
