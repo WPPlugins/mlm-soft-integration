@@ -23,6 +23,31 @@ class EWalletCouponModule
     {
         add_action('woocommerce_decrease_coupon_usage_count', [$this, 'decreaseCouponUsageCount']);
         add_action(self::E_WALLET_COUPON_EXPIRED_ACTION, [$this, 'couponExpired'], 10, 1);
+        
+        /**
+         * @since 3.9.5
+         */
+        add_action('wp_loaded', array($this, 'checkActions' ), 5);         
+    }
+
+    /**
+     * @since 3.9.5
+     */
+    public function checkActions()
+    {
+        /**
+         * Prevent coupon being removed from URL.
+         *
+         * @see `update_cart_action` function in woocommerce\includes\class-wc-form-handler.php
+         */
+        if ( isset( $_GET['remove_coupon'] ) ) {
+            $couponCode = sanitize_text_field($_GET['remove_coupon']);
+            if ( EWalletCoupon::isEWalletCoupon($couponCode) ) {
+                $redirect = wc_get_page_permalink('myaccount');
+                wp_redirect($redirect);
+                exit();
+            }
+        }
     }
 
     /**

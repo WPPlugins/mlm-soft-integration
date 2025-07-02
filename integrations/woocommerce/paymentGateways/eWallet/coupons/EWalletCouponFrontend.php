@@ -87,11 +87,27 @@ class EWalletCouponFrontend
             return;
         }
 
+        /**
+         * @since 3.9.5
+         */
+        $removeElems = [
+            '#major-publishing-actions', 
+            '.edit-post-status', 
+            '.edit-visibility', 
+            '.edit-timestamp', 
+            '#free_shipping', 
+            '#minor-publishing>div:first-child'
+        ];
+        if ( ! $this->hasUserManageCouponRole() ) {
+            $removeElems[] = '#usage_restriction_coupon_data';
+            $removeElems[] = '#usage_limit_coupon_data';
+        }
+        $removeElems = '"'.implode('","', $removeElems).'"'; 
 		?>
 <script type='text/javascript'>
     /* <![CDATA[ */
     if ('function' === typeof jQuery) {
-        let removeElems = ['#major-publishing-actions', '.edit-post-status', '.edit-visibility', '.edit-timestamp', '#free_shipping'];
+        let removeElems = [<?php echo $removeElems; ?>];
         removeElems.map((elem)=>{jQuery(elem).remove()});
         let disableElems = ['#title','#discount_type','#coupon_amount','#expiry_date'];
         disableElems.map((elem)=>{jQuery(elem).attr('disabled',true).css({'color':'#000'})});

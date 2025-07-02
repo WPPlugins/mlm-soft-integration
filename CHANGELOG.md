@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2025-07-01 - version 3.9.5
+* Updated `EWalletCouponFrontend` class. [EWalletCouponFrontend.php]
+* Prevent coupon being removed from URL. See an issue [MLM-3112] [EWalletCouponModule.php]
+
 ## 2025-06-08 - version 3.9.4
 * Updated `EWalletCouponFrontend` class. See an issue [MLM-3029] [EWalletCouponFrontend.php]
 * Block login for user blocked in NRM [MLM-3033]. [MLMSoftRemoteUser.php]
