@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2025-07-22 - version 3.9.6
+* Prevent coupon being removed using ajax action. [MLM-3163] [EWalletCouponModule.php]
+* Prevent the removing of the coupon and the return of points to the bonus wallet in case of problems on the payment system payment page. [MLM-3172] [EWalletCartModule.php]
+
 ## 2025-07-01 - version 3.9.5
 * Updated `EWalletCouponFrontend` class. [EWalletCouponFrontend.php]
 * Prevent coupon being removed from URL. See an issue [MLM-3112] [EWalletCouponModule.php]

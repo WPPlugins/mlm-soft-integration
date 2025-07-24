@@ -27,7 +27,44 @@ class EWalletCouponModule
         /**
          * @since 3.9.5
          */
-        add_action('wp_loaded', array($this, 'checkActions' ), 5);         
+        add_action('wp_loaded', [$this, 'checkActions'], 5);
+        
+        /**
+         * @see wp-includes\pluggable.php
+         * 
+         * @since 3.9.6
+         */
+        add_action('check_ajax_referer', [$this, 'checkAjaxActions'], 10, 2);        
+    }
+
+    /**
+     * Prevent coupon being removed using ajax action.
+     *
+     * @see issue #3163.
+     *
+     * @since 3.9.6
+     */
+    public function checkAjaxActions($action, $result)
+    {
+        if ( $action !== 'remove-coupon' ) {
+            return;
+        }
+        
+        $couponCode = isset($_POST['coupon']) ? sanitize_text_field($_POST['coupon']) : '';
+        
+        if ( '' == $couponCode ) {
+            return;
+        }
+        
+        if ( ! EWalletCoupon::isEWalletCoupon( $couponCode ) ) {
+           return;
+        }
+        
+        $coupon = new EWalletCoupon($couponCode);
+        
+        if ( $coupon->get_usage_count() >= $coupon->get_usage_limit() ) {
+            wp_die( -1, 403 );
+        }
     }
 
     /**

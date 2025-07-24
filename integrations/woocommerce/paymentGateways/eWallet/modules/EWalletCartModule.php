@@ -63,6 +63,36 @@ class EWalletCartModule
             if (!$coupon->get_id()) {
                 return;
             }
+            
+            /**
+             * Prevent the removing of the coupon and the return of points to the bonus wallet 
+             * in case of problems on the payment system payment page.
+             * @see issue #3172.
+             *
+             * @since 3.9.6
+             */
+            global $wpdb;
+            $pre = $wpdb->prefix;
+
+            $orderId = $wpdb->get_var( 
+                $wpdb->prepare( 
+                    "SELECT order_id FROM {$pre}woocommerce_order_items WHERE order_item_name = %s LIMIT 1;", 
+                    $code
+                ) 
+            );
+       
+            if ( (int) $orderId > 0 ) {
+                
+                $order = wc_get_order($orderId);
+                $paymentMethod = $order->get_payment_method();
+                $datePaid = $order->get_date_paid();
+                
+                if ( ! empty($paymentMethod) && empty($datePaid) ) {
+                    // In this case, do not remove the coupon.
+                    return;
+                }
+            }
+            
             try {
                 EWalletCartHelper::getInstance()->removeEWalletCoupon($coupon);
             } catch (Exception $exception) {
