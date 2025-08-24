@@ -213,3 +213,6 @@ msgid ""
 "Your account access is restricted. Please contact website administrator."
 msgstr ""
 "Your account access is restricted. Please contact website administrator."
+
+msgid "Order loaded to NRM"
+msgstr "Order loaded to NRM"

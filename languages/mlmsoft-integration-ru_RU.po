@@ -213,3 +213,6 @@ msgstr "E-Wallet"
 msgid ""
 "Your account access is restricted. Please contact website administrator."
 msgstr "Доступ к вашему аккаунту ограничен. Обратитесь к администратору сайта."
+
+msgid "Order loaded to NRM"
+msgstr "Заказ загружен в NRM"

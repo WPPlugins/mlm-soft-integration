@@ -25,6 +25,12 @@ class MLMSoftWCOrder extends WC_Order
     public const PAID_IN_BONUSES_META_KEY = MLMSoftPlugin::PLUGIN_PREFIX . 'paid_in_bonuses';
     public const BONUS_WALLET_ID = MLMSoftPlugin::PLUGIN_PREFIX . 'bonus_wallet_id';
 
+    /**
+     * Prefix for order notes
+     * @since 3.9.7
+     */
+    public const ORDER_NOTE_PREFIX = '[MSI]';
+
     public const PRODUCT_PROPERTIES_FILTER = MLMSoftPlugin::PLUGIN_PREFIX . 'product_properties_filter';
     public const ADD_PRODUCT_VOLUMES_FILTER = MLMSoftPlugin::PLUGIN_PREFIX . 'add_product_volumes_filter';
     public const INVOICE_DATA_FILTER = MLMSoftPlugin::PLUGIN_PREFIX . 'invoice_data';
@@ -103,7 +109,10 @@ class MLMSoftWCOrder extends WC_Order
         }
 
         if (!$accountId) {
-            $this->add_order_note('MLMSoft accountId is not found in WP user');
+            /**
+             * @since 3.9.7
+             */
+            $this->add_order_note(self::ORDER_NOTE_PREFIX . ' ' . MLMSoftPlugin::translate('MLMSoft accountId is not found in WP user'));
             return;
         }
 

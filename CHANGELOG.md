@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2025-08-12 - version 3.9.7
+* Added automatic order note `[MSI] Order loaded to NRM` when volumes are successfully sent to MLM Soft. [WCOrderModule.php]
+* Added translation support for order notes in Russian and English.
+
 ## 2025-07-22 - version 3.9.6
 * Prevent coupon being removed using ajax action. [MLM-3163] [EWalletCouponModule.php]
 * Prevent the removing of the coupon and the return of points to the bonus wallet in case of problems on the payment system payment page. [MLM-3172] [EWalletCartModule.php]

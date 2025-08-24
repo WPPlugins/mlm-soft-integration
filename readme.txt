@@ -3,6 +3,7 @@ Contributors: mlmsoft
 Tags: network marketing, MLM, direct sales, multi level marketing, mlm-soft.com
 Requires at least: 4.7
 Tested up to: 6.8
+Stable tag: 3.9.7
 Requires PHP: 8.0
 License: GPLv2 or later
 

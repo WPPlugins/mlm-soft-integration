@@ -41,6 +41,13 @@ class WCOrderModule
         add_action('woocommerce_checkout_update_order_meta', array($this, 'checkoutUpdateOrderMeta'));
         add_action('woocommerce_checkout_order_created', array($this, 'checkoutOrderCreated'), 10, 1);
         add_action('woocommerce_order_status_changed', array($this, 'orderStatusChanged'), 10, 4);
+
+        /**
+         * Subscribe to "volumes sent" event to add note to order
+         *
+         * @since 3.9.7
+         */
+        add_action(MLMSoftWCOrder::VOLUMES_SENT_ACTION, [$this, 'addVolumesSentNote'], 10, 1);
     }
 
     public function checkoutUpdateOrderMeta($orderId)
@@ -128,5 +135,16 @@ class WCOrderModule
                 $wcOrder->sendInvoice($orderUpdatedDocument);
             }
         }
+    }
+
+    /**
+     * Adds service note to order after successful data upload to MLMSoft NRM.
+     * 
+     * @since 3.9.7
+     */
+    public function addVolumesSentNote($order)
+    {
+        // Comment: display notification in "Order Notes"
+        $order->add_order_note(MLMSoftWCOrder::ORDER_NOTE_PREFIX . ' ' . MLMSoftPlugin::translate('Order loaded to NRM'));
     }
 }
