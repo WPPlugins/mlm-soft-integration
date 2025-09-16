@@ -7,6 +7,9 @@ use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\MLMSoftEWalletGatew
 
 class WCPaymentModule
 {
+    /**
+     * 
+     */
     public function __construct()
     {
         $this->initGateways();
@@ -48,14 +51,21 @@ class WCPaymentModule
         ];
 
         /**
-         * Filters the localization payment module.
+         * @since 3.9.9
+         */
+        $blockEditor = false;
+
+        /**
+         * Filters the localization payment module strings.
          *
          * @since 3.9.3
+         * @since 3.9.9 Added $blockEditor param.
          *
-         * @param array  $l10n Localization array.
-         * @param string $locale Current locale.
-         */    
-        $l10n = apply_filters('mlmsoft_integration_payment_module_l10n', $l10n, get_locale());        
+         * @param array  $l10n        Localization array.
+         * @param string $locale      Current locale.
+         * @param bool   $blockEditor True if the string localization is intended for the block editor, false otherwise.
+         */
+        $l10n = apply_filters('mlmsoft_integration_payment_module_l10n', $l10n, get_locale(), $blockEditor);
         
         $content  = '<script type="text/javascript" id="'.MLMSoftPlugin::PLUGIN_PREFIX.'payment_module_l10n">'."\n";
         $content .= '/* <![CDATA[ */'."\n";
@@ -65,27 +75,33 @@ class WCPaymentModule
         echo $content;
     }
 
+    /**
+     * 
+     */
     public function registerPaymentGateways($methods)
     {
-		/**
-		 * @since 3.5.7
-		 */
-		if ( is_admin() ) {
-			$methods[] = MLMSoftEWalletGateway::class;
-		} else {
-			/**
-			 * Checking coupon activity.
-			 *
-			 * @scope front.
-			 */
-			if ( wc_coupons_enabled() ) {
-				$methods[] = MLMSoftEWalletGateway::class;
-			}
-		}
+        /**
+         * @since 3.5.7
+         */
+        if ( is_admin() ) {
+            $methods[] = MLMSoftEWalletGateway::class;
+        } else {
+            /**
+             * Checking coupon activity.
+             *
+             * @scope front.
+             */
+            if ( wc_coupons_enabled() ) {
+                $methods[] = MLMSoftEWalletGateway::class;
+            }
+        }
         
         return $methods;
     }
 
+    /**
+     * 
+     */
     private function initGateways()
     {
         MLMSoftEWalletGateway::initGateway();

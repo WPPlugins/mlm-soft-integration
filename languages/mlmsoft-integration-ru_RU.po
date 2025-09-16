@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: MLM Soft Integration\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-05-28 10:52+0000\n"
-"PO-Revision-Date: 2025-06-05 19:50+0700\n"
+"PO-Revision-Date: 2025-09-02 10:16+0700\n"
 "Last-Translator: \n"
 "Language-Team: Русский\n"
 "Language: ru_RU\n"
@@ -216,3 +216,27 @@ msgstr "Доступ к вашему аккаунту ограничен. Обр
 
 msgid "Order loaded to NRM"
 msgstr "Заказ загружен в NRM"
+
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+msgid "Maximum amount to be paid from the wallet"
+msgstr "Максимальная сумма для оплаты с кошелька"
+
+msgid "Field required"
+msgstr "Поле является обязательным"
+
+msgid "The amount must be greater than"
+msgstr "Сумма должна быть больше"
+
+msgid "The amount must be less than"
+msgstr "Сумма должна быть меньше"
+
+msgid "No wallets available for payment"
+msgstr "Нет кошельков доступных для оплаты"
+
+msgid "required"
+msgstr "обязательно"
+
+msgid "optional"
+msgstr "необязательно"

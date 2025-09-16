@@ -69,7 +69,8 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
 	 *
 	 * @return boolean
 	 */
-	public function is_active() {
+	public function is_active()
+    {
 		return filter_var( $this->get_setting( 'enabled', false ), FILTER_VALIDATE_BOOLEAN );
 	}
 
@@ -78,7 +79,7 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
 	 *
 	 * @return array
 	 */
-	public function get_payment_method_script_handles() 
+	public function get_payment_method_script_handles()
     {
         static $integrationID = null;
         if ( ! is_null($integrationID) ) {
@@ -92,10 +93,6 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
 
         $locale = get_locale();
         $i18n = [];
-        // $i18n[$locale]['Payment from bonus wallet'] = __('Payment from bonus wallet', 'mlmsoft-integration'); // mlmsoft_v3_plugin
-        // $i18n[$locale]['Please select the wallet']  = __('Please select the wallet', 'mlmsoft-integration');
-        // $i18n[$locale]['Balance']  = __('Balance', 'mlmsoft-integration');
-
         $i18n[$locale]['Payment from bonus wallet'] = MLMSoftPlugin::translate('Payment from bonus wallet');
         $i18n[$locale]['Please select the wallet']  = MLMSoftPlugin::translate('Please select the wallet');
         $i18n[$locale]['Balance'] = MLMSoftPlugin::translate('Balance');
@@ -110,23 +107,6 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
         $i18n[$locale]['Amount must be less than'] = MLMSoftPlugin::translate('Amount must be less than');
         $i18n[$locale]['Discount'] = MLMSoftPlugin::translate('Discount');
         $i18n[$locale]['Account ID not found'] = MLMSoftPlugin::translate('Account ID not found');
-
-        // $i18n['en_US'] = [
-        //     'Payment from bonus wallet' => 'Payment from bonus wallet', // @added PREV: Payment from bonus account
-        //     'Please select the wallet' => 'Please select the wallet', // @added PREV: Select wallet
-        //     'Balance' => 'Balance', // @added
-        //     'Maximum amount for payment from a wallet' => 'Maximum amount for payment from a wallet', // @added
-        //     'Enter the amount' => 'Enter the amount', // @added
-        //     'The amount must be less than or equal to' => 'The amount must be less than or equal to', // @added
-        //     'Wallet balance exceeded' => 'Wallet balance exceeded',  // @added
-        //     'Pay' => 'Pay',  // @added
-        //     'No E-Wallets available' => 'No E-Wallets available', // @added
-        //     'There is nothing to pay with' => 'There is nothing to pay with', // @added
-        //     'Error loading payment info' => 'Error loading payment info', // @added
-        //     'Amount must be less than' => 'Amount must be less than',    // @added
-        //     'Discount' => 'E-Wallet',    // @added
-        //     'Account ID not found' => 'Account ID not found', // @added
-        // ];   
 
         // $i18n['ru_RU'] = [
         //     'Payment from bonus wallet' => 'Платёж с бонусного кошелька', // added
@@ -156,7 +136,7 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
                 'action' => EWalletApi::API_ENDPOINT,
                 'handler' => 'get-payment-info'
             ],
-             admin_url('admin-ajax.php')
+            admin_url('admin-ajax.php')
         );
 
         $payWithBonusesUrl = add_query_arg(
@@ -164,7 +144,7 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
                 'action' => EWalletApi::API_ENDPOINT,
                 'handler' => 'pay-with-bonuses'
             ],
-             admin_url('admin-ajax.php')
+            admin_url('admin-ajax.php')
         );
 
         //
@@ -182,11 +162,25 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
             'url' => $payWithBonusesUrl,
         ];
 
-        $locale = get_locale();
-
         if ( ! isset($i18n[$locale]) ) {
             $locale = 'en_US';
         }
+
+        /**
+         * @since 3.9.9
+         */
+        $blockEditor = true;
+
+        /**
+         * Filters the localization payment module strings.
+         *
+         * @since 3.9.9
+         *
+         * @param array  $l10n        Localization array.
+         * @param string $locale      Current locale.
+         * @param bool   $blockEditor True if the string localization is intended for the block editor, false otherwise.
+         */
+        $i18n[$locale] = apply_filters('mlmsoft_integration_payment_module_l10n', $i18n[$locale], $locale, $blockEditor);
 
         $data = array(
             'version'     => $this->version,
@@ -208,6 +202,7 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
         $version = $this->version;
         $src = plugin_dir_url(MLMSOFT_V3_PLUGIN_FILE).'integrations/woocommerce/assets/eWalletBlock/mlmsoft-ewallet-block.min.js';
         if ( defined('MLMSOFT_EXTERNAL_EWALLET_BLOCK_SCRIPT') ) {
+            /** @disregard */
             $src = home_url(MLMSOFT_EXTERNAL_EWALLET_BLOCK_SCRIPT.'mlmsoft-ewallet-block.min.js');
             $version .= time();
         }
@@ -239,8 +234,9 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
         //
         $src = plugin_dir_url(MLMSOFT_V3_PLUGIN_FILE).'integrations/woocommerce/assets/eWalletBlock/mlmsoft-ewallet-block.min.css';
         if ( defined('MLMSOFT_EXTERNAL_EWALLET_BLOCK_SCRIPT') ) {
+            /** @disregard */
             $src = home_url(MLMSOFT_EXTERNAL_EWALLET_BLOCK_SCRIPT.'mlmsoft-ewallet-block.min.css');
-        }        
+        }
         
         //
         wp_register_style(
@@ -258,7 +254,7 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
 	/**
 	 * Returns an array of key=>value pairs of data made available to the payment methods script.
 	 */
-	public function get_payment_method_data(): array 
+	public function get_payment_method_data(): array
     {
 		return [
 			'name'        => $this->name,

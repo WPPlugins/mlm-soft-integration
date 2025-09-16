@@ -209,3 +209,30 @@ msgstr ""
 
 msgid "Your account access is restricted. Please contact website administrator."
 msgstr ""
+
+msgid "Order loaded to NRM"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "Maximum amount to be paid from the wallet"
+msgstr ""
+
+msgid "Field required"
+msgstr ""
+
+msgid "The amount must be greater than"
+msgstr ""
+
+msgid "The amount must be less than"
+msgstr ""
+
+msgid "No wallets available for payment"
+msgstr ""
+
+msgid "required"
+msgstr ""
+
+msgid "optional"
+msgstr ""

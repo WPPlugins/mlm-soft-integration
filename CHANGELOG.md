@@ -2,6 +2,13 @@
 
 ## Changelog ##
 
+## 2025-08-15 - version 3.9.9
+* Updated `WCPaymentModule`, `MLMSoftEWalletBlockGateway` classes.
+* Updated translations.
+
+## 2025-09-12 - version 3.9.8
+* Override payment localizations from WP on the checkout page in the payment module.
+
 ## 2025-08-12 - version 3.9.7
 * Added automatic order note `[MSI] Order loaded to NRM` when volumes are successfully sent to MLM Soft. [WCOrderModule.php]
 * Added translation support for order notes in Russian and English.

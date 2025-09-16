@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: MLM Soft Integration\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-05-28 10:52+0000\n"
-"PO-Revision-Date: 2025-06-05 19:49+0700\n"
+"PO-Revision-Date: 2025-09-02 10:11+0700\n"
 "Last-Translator: \n"
 "Language-Team: English (United States)\n"
 "Language: en_US\n"
@@ -216,3 +216,27 @@ msgstr ""
 
 msgid "Order loaded to NRM"
 msgstr "Order loaded to NRM"
+
+msgid "Page not found"
+msgstr "Page not found"
+
+msgid "Maximum amount to be paid from the wallet"
+msgstr "Maximum amount to be paid from the wallet"
+
+msgid "Field required"
+msgstr "Field required"
+
+msgid "The amount must be greater than"
+msgstr "The amount must be greater than"
+
+msgid "The amount must be less than"
+msgstr "The amount must be less than"
+
+msgid "No wallets available for payment"
+msgstr "No wallets available for payment"
+
+msgid "required"
+msgstr "required"
+
+msgid "optional"
+msgstr "optional"
