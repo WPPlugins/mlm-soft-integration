@@ -2,7 +2,11 @@
 
 ## Changelog ##
 
-## 2025-08-15 - version 3.9.9
+## 2025-10-09 - version 3.9.10
+* Updated localization. [WCAccountModule.php]
+* Updated PO/MO translations files.
+
+## 2025-09-15 - version 3.9.9
 * Updated `WCPaymentModule`, `MLMSoftEWalletBlockGateway` classes.
 * Updated translations.
 

@@ -45,7 +45,7 @@ class WCAccountModule
          * @since 3.7.1
          */
         add_filter('woocommerce_registration_errors', array($this, 'checkPaymentMethod'), 9, 3);
-        
+
         add_filter('woocommerce_registration_errors', array($this, 'checkRegistrationPossibility'), 10, 3);
         add_filter('woocommerce_new_customer_data', array($this, 'newCustomerData'), 100, 2);
         add_action('woocommerce_created_customer', array($this, 'createdCustomer'), 10, 3);
@@ -55,9 +55,9 @@ class WCAccountModule
         /**
          * @since 3.6.2
          */
-        add_action('woocommerce_register_form', array($this, 'addSponsorField'), 1);        
+        add_action('woocommerce_register_form', array($this, 'addSponsorField'), 1);
     }
-    
+
     /**
      * Add a sponsor field to my-account page.
      *
@@ -65,13 +65,13 @@ class WCAccountModule
      */
     public function addSponsorField()
     {
-		
+
         $sponsorFieldStatus = $this->options->registrationSponsorFieldStatus;
 
-        if ( empty($sponsorFieldStatus) || 'disabled' === $sponsorFieldStatus ) {
+        if (empty($sponsorFieldStatus) || 'disabled' === $sponsorFieldStatus) {
             return;
         }
-		
+
         $value = !empty($_POST[WCIntegration::SPONSOR_ID_FIELD_NAME]) ? $_POST[WCIntegration::SPONSOR_ID_FIELD_NAME] : '';
         if (!$value && !empty($_COOKIE[MLMSoftPlugin::REFERRAL_COOKIE_NAME])) {
             $inviteCode = $_COOKIE[MLMSoftPlugin::REFERRAL_COOKIE_NAME];
@@ -80,10 +80,10 @@ class WCAccountModule
                 $value = $referral->getAccountField('id', null);
             }
         }
-		
+
         $field = WCCheckoutModule::getSponsorIdField();
-		
-        woocommerce_form_field(WCIntegration::SPONSOR_ID_FIELD_NAME, $field, $value);		
+
+        woocommerce_form_field(WCIntegration::SPONSOR_ID_FIELD_NAME, $field, $value);
     }
 
     /**
@@ -99,27 +99,27 @@ class WCAccountModule
      */
     public function checkPaymentMethod($errors, $username, $email)
     {
-        if ( is_checkout() ) {
-            
-            if ( ! empty($_POST['payment_method']) && $_POST['payment_method'] === MLMSoftEWalletGateway::GATEWAY_ID ) {
-                
+        if (is_checkout()) {
+
+            if (!empty($_POST['payment_method']) && $_POST['payment_method'] === MLMSoftEWalletGateway::GATEWAY_ID) {
+
                 /**
                  * @see mlm-soft-integration\integrations\woocommerce\paymentGateways\eWallet\MLMSoftEWalletGateway.php
                  */
                 $message = apply_filters(
-                    'mlmsoft_integration_checkout_ewallet_payments_message', 
+                    'mlmsoft_integration_checkout_ewallet_payments_message',
                     MLMSoftPlugin::translate('This payment system is not meant for direct payments.')
-                ); 
-                
-                if( ! empty($message) ) {    
+                );
+
+                if (!empty($message)) {
                     $errors->add('error', $message, 'error');
                 }
             }
         }
-        
+
         return $errors;
     }
-    
+
     /**
      * @param WP_Error $errors
      * @param string $username
@@ -135,7 +135,10 @@ class WCAccountModule
         $accountExists = MLMSoftRemoteUser::checkExists($email);
 
         if ($accountExists) {
-            $errors->add('error!', 'User with this email already exists.', 'error');
+            /**
+             * @since 3.9.10
+             */
+            $errors->add('error', __('User with this email already exists.', 'mlmsoft-integration'), 'error');
             return $errors;
         }
 
@@ -164,7 +167,7 @@ class WCAccountModule
 
         $login = wc_strtolower($newUser['user_email']);
         $password = $newUser['user_pass'];
-        $sponsorId = $referral ? (int)$referral->getAccountField('id', 0) : 0;
+        $sponsorId = $referral ? (int) $referral->getAccountField('id', 0) : 0;
 
         $profile = [
             'firstname' => sanitize_text_field(stripslashes($_REQUEST['billing_first_name'])),

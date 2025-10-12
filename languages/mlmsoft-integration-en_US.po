@@ -240,3 +240,6 @@ msgstr "required"
 
 msgid "optional"
 msgstr "optional"
+
+msgid "User with this email already exists."
+msgstr "User with this email already exists."

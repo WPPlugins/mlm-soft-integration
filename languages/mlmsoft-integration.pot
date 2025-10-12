@@ -236,3 +236,6 @@ msgstr ""
 
 msgid "optional"
 msgstr ""
+
+msgid "User with this email already exists."
+msgstr ""
