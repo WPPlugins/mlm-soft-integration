@@ -151,6 +151,36 @@ class MLMSoftApi3
             throw new Exception(MLMSoftPlugin::translate('Response not recognized: {{response}}', ['response' => $response]));
         }
         if (!$response['success']) {
+            /**
+             * Filters the error response.
+             *
+             * Returning non-null to throw a custom exception.
+             *
+             * @since 3.10.0
+             *
+             * @param null Default description value.
+             * @param array {
+             *     Values and keys for param.
+             *
+             *     @type array  $response       The response array.
+             *     @type string $url            The request url.
+             *     @type array  $request_params The request params.
+             * }
+             */
+            $description = apply_filters(
+                'mlmsoft_integration_api_response_error', 
+                null, 
+                [
+                    'response'       => $response,
+                    'request_url'    => $url,
+                    'request_params' => $params
+                ]
+            );            
+
+            if ( ! is_null($description) ) {
+                throw new Exception($description);
+            }
+            
             if (isset($response['error'], $response['error']['description'])) {
                 throw new Exception($response['error']['description']);
             }

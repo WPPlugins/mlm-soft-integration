@@ -159,6 +159,15 @@ class EWalletCouponFrontend
         } 
 
         $coupon = new EWalletCoupon($post->post_name);
+
+        /**
+         * If the coupon was created with an amount equal to 0, then you need to give the option to delete it.
+         * 
+         * @since 3.10.0
+         */
+        if ( floatval( $coupon->get_amount() ) == 0 ) {
+            return $actions;
+        }
         
         if ( $coupon->get_usage_count() >= $coupon->get_usage_limit() ) {
             unset($actions['trash']);

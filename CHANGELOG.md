@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2025-10-15 - version 3.10.0
+* If the coupon was created with an amount equal to 0, then you need to give the option to delete it. [EWalletCouponFrontend.php]
+* Added filter for API error response. [MLMSoftApi3.php]
+
 ## 2025-10-09 - version 3.9.10
 * Updated localization. [WCAccountModule.php]
 * Updated PO/MO translations files.
