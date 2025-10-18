@@ -2,6 +2,10 @@
 
 ## Changelog ##
 
+## 2025-10-17 - version 3.11.0
+* Before remove the coupon, check the order status. [EWalletCartModule.php]
+* Cancel an order containing an expired coupon. [EWalletCouponModule.php]
+
 ## 2025-10-15 - version 3.10.0
 * If the coupon was created with an amount equal to 0, then you need to give the option to delete it. [EWalletCouponFrontend.php]
 * Added filter for API error response. [MLMSoftApi3.php]

@@ -8,6 +8,7 @@ use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\models\EWalletCoupo
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
 use MLMSoft\traits\SingletonTrait;
 use WC_Coupon;
+use Automattic\WooCommerce\Enums\OrderStatus;
 
 class EWalletCouponModule
 {
@@ -112,12 +113,59 @@ class EWalletCouponModule
         if (EWalletCoupon::isEWalletCoupon($code)) {
             $coupon = new EWalletCoupon($code);
             if ($coupon->get_usage_count(null)) {
+                /**
+                 * Cancel an order containing an expired coupon.
+                 * 
+                 * @since 3.11.0
+                 */
+                $this->cancelOrder($code);
                 return;
             }
             $operationTypeId = $this->getCancelPaymentWalletOperationTypeId();
             $coupon->cancelPayment($operationTypeId);
             $coupon->delete();
         }
+    }
+
+    /**
+     * Cancel an order containing an expired coupon.
+     * Than coupon will be removed in `EWalletOrderModule` class.
+     * 
+     * @todo Maybe to use the option to switch the possibility of cancel or not of the order.
+     * 
+     * @since 3.11.0
+     */
+    public function cancelOrder($code): bool
+    {
+        global $wpdb;
+        $pre = $wpdb->prefix;
+        $order_ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT order_id FROM {$pre}woocommerce_order_items WHERE order_item_type = 'coupon' AND order_item_name = %s",
+                $code
+            )
+        );
+
+        $orders = [];
+        if (!empty($order_ids)) {
+            foreach ($order_ids as $order_id) {
+                $orders[] = wc_get_order($order_id);
+            }
+        }
+        
+        if ( empty($orders) ) {
+            return false;
+        }
+
+        if ( $orders[0]->get_status() == OrderStatus::PENDING ) {
+            /**
+             * At the time the scheduler executes the code, the order may have the status "pending", thus the order is considered expired.
+             */
+            $orders[0]->update_status(OrderStatus::CANCELLED);
+            return true;
+        }
+
+        return false;
     }
 
     /**

@@ -84,12 +84,21 @@ class EWalletCartModule
             if ( (int) $orderId > 0 ) {
                 
                 $order = wc_get_order($orderId);
-                $paymentMethod = $order->get_payment_method();
-                $datePaid = $order->get_date_paid();
-                
-                if ( ! empty($paymentMethod) && empty($datePaid) ) {
-                    // In this case, do not remove the coupon.
-                    return;
+
+                /**
+                 * Before remove the coupon, check the order status.
+                 * The `CHECKOUT_DRAFT` constant will be added to the `OrderStatus` class starting with Woocommerce 10.3.0.
+                 * 
+                 * @since 3.11.0
+                 */
+                if ( $order->get_status() !== 'checkout-draft' ) {
+                    $paymentMethod = $order->get_payment_method();
+                    $datePaid = $order->get_date_paid();
+                    
+                    if ( ! empty($paymentMethod) && empty($datePaid) ) {
+                        // In this case, do not remove the coupon.
+                        return;
+                    }
                 }
             }
             
