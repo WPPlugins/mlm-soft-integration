@@ -50,12 +50,47 @@ class WCAccountModule
         add_filter('woocommerce_new_customer_data', array($this, 'newCustomerData'), 100, 2);
         add_action('woocommerce_created_customer', array($this, 'createdCustomer'), 10, 3);
         add_action('woocommerce_save_account_details', array($this, 'saveAccountDetails'), 10, 1);
-        add_action('edit_user_profile_update', array($this, 'saveAccountDetails'), 10, 1);
+        
+        /**
+         * @since 3.13.0
+         * @see wp-admin\user-edit.php
+         */
+        // add_action('edit_user_profile_update', array($this, 'saveAccountDetails'), 10, 1);
+        add_action('edit_user_profile_update', array($this, 'userProfileUpdate'), 10, 1);
 
         /**
          * @since 3.6.2
          */
         add_action('woocommerce_register_form', array($this, 'addSponsorField'), 1);
+
+        /**
+         * @since 3.13.0
+         */
+        add_action( 'admin_notices', [$this, 'adminNotices'] );
+    }
+
+    /**
+     * @since 3.13.0
+     */
+    public function adminNotices()
+    {
+        global $pagenow;
+        if ( 'user-edit.php' !== $pagenow ) {
+            return;
+        }
+
+        $errorMessage = [];
+        $errorMessage['profile']  = 'Error updating user profile';
+        $errorMessage['password'] = 'Error updating user password';
+        $key = sanitize_text_field($_GET['error']);
+        if ( isset($_GET['error']) && array_key_exists( $key, $errorMessage ) ) {
+            $notice  = '<div class="notice notice-error">';
+            $notice .=   '<p>';
+            $notice .=     $errorMessage[$key];
+            $notice .=   '</p>';
+            $notice .= '</div>';
+            echo $notice;
+        }
     }
 
     /**
@@ -65,7 +100,6 @@ class WCAccountModule
      */
     public function addSponsorField()
     {
-
         $sponsorFieldStatus = $this->options->registrationSponsorFieldStatus;
 
         if (empty($sponsorFieldStatus) || 'disabled' === $sponsorFieldStatus) {
@@ -239,6 +273,74 @@ class WCAccountModule
             $res = $remoteUser->setPassword($_REQUEST['password_1']);
             if (!$res) {
                 wc_add_notice('Error updating user password', 'error');
+            }
+        }
+    }
+
+    /**
+     * @scope admin
+     * 
+     * @since 3.13.0
+     */
+    public function userProfileUpdate($wpUserId)
+    {
+        $syncUsers = $this->mlmsoftPlugin->options->syncUsers;
+        if (!$syncUsers) {
+            return;
+        }
+
+        $localUser = new MLMSoftLocalUser($wpUserId);
+        $remoteUser = MLMSoftRemoteWCUser::loadByWpUser($localUser);
+        if (!$remoteUser) {
+            return;
+        }
+
+        $updateAgain = false;
+        try {
+            $res = $remoteUser->updateWCProfile($localUser, $_REQUEST);
+        } catch (Exception $e) {
+            $res = false;
+            if ( $e->getMessage() == 'Error when editing a profile field' ) {
+                $updateAgain = true;
+            }
+        }
+
+        if ( $updateAgain ) {
+            $res = true;
+            unset( $_REQUEST['billing_phone'] );
+            try {
+                $res = $remoteUser->updateWCProfile($localUser, $_REQUEST);
+            } catch (Exception $e) {
+                $res = false;
+            }
+        }
+
+        if (!$res) {
+            // wc_add_notice('Error updating user profile', 'error');
+            $url = add_query_arg(
+                [
+                    'user_id' => $_REQUEST['user_id'],
+                    'error'   => 'profile'  
+                ],
+                admin_url('user-edit.php')
+            );
+            wp_redirect($url);
+            exit;
+        }
+
+        if (!empty($_REQUEST['password_1'])) {
+            $res = $remoteUser->setPassword($_REQUEST['password_1']);
+            if (!$res) {
+                // wc_add_notice('Error updating user password', 'error');
+                $url = add_query_arg(
+                    [
+                        'user_id' => $_REQUEST['user_id'],
+                        'error'   => 'password'  
+                    ],
+                    admin_url('user-edit.php')
+                );
+                wp_redirect($url);
+                exit;          
             }
         }
     }

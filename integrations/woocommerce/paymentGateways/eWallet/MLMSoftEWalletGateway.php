@@ -10,9 +10,8 @@ use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletCart
 use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletCouponModule;
 use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletOrderModule;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWalletBlock\models\EWalletBlockCartHelper;
 use WC_Payment_Gateway;
-
-// @since 3.6.6
 
 class MLMSoftEWalletGateway extends WC_Payment_Gateway
 {
@@ -112,7 +111,13 @@ class MLMSoftEWalletGateway extends WC_Payment_Gateway
         if (!is_cart() && !is_checkout() && !isset($_GET['pay_for_order'])) {
             return;
         }
-        $this->componentLoader->enqueue();
+
+        /**
+         * @since 3.12.0
+         */
+        if ( ! EWalletBlockCartHelper::has_block_in_checkout() ) {
+            $this->componentLoader->enqueue();
+        }
     }
 
     /**
@@ -120,6 +125,13 @@ class MLMSoftEWalletGateway extends WC_Payment_Gateway
      */
     public function checkout_page_styles()
     {
+        /**
+         * @since 3.12.0
+         */
+        if ( EWalletBlockCartHelper::has_block_in_checkout() ) {
+            return;
+        }
+
         $useCss = WCIntegrationOptions::getInstance()->useCheckoutCss;
         $css = WCIntegrationOptions::getInstance()->checkoutCss;
 

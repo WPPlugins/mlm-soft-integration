@@ -21,10 +21,16 @@ use MLMSoft\lib\helpers\SignHelper;
 use MLMSoft\core\MLMSoftPlugin;
 
 /**
+ * @since 3.12.0
+ */
+use MLMSoft\integrations\woocommerce\paymentGateways\eWalletBlock\modules\EWalletBlockCartModule;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWalletBlock\models\EWalletBlockCartHelper;
+
+/**
  * MLMSoftEWallet payment method integration.
  */
-final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
-    
+final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType
+{
     /**
      * @var string
      */
@@ -62,6 +68,8 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
                 }
             ]
         );
+
+        $this->initGateway();
 	}
     
 	/**
@@ -196,7 +204,7 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
             'decimalSeparator' => '.',
             'extraDecimalSeparator' => ',',
             'paymentGatewayId'      => MLMSoftEWalletGateway::GATEWAY_ID,
-            '$s' => ['_k' => SignHelper::createSignKey(__FUNCTION__)],
+            '$s' => ['_k' => SignHelper::createSignKey(__FUNCTION__)]
         );
 
         $version = $this->version;
@@ -263,6 +271,18 @@ final class MLMSoftEWalletBlockGateway extends AbstractPaymentMethodType {
 			'supports'    => $this->get_supported_features(),
 		];
 	}
+
+    /**
+     * @since 3.12.0
+     */
+    public function initGateway()
+    {
+        if ( ! EWalletBlockCartHelper::has_block_in_checkout() ) {
+            return;
+        }
+        
+        EWalletBlockCartModule::getInstance();
+    }
 }
 
 # --- EOF

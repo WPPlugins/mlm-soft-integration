@@ -71,14 +71,13 @@ class MLMSoftWooBlockSupportForm
             }
         }
 
-        /**
-        if ( isset($enabledFormFields[self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID]) ) {
-            MLMSoftOptions::getInstance()->__set(
-                'onlineOfficeAuthSecretKey', 
-                $enabledFormFields[self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID]
-            );
-        }
-        // */
+        //**
+        // if ( isset($enabledFormFields[self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID]) ) {
+        //     MLMSoftOptions::getInstance()->__set(
+        //         'onlineOfficeAuthSecretKey', 
+        //         $enabledFormFields[self::ONLINE_OFFICE_AUTH_SECRET_KEY_ID]
+        //     );
+        // }
         
         if ( isset($enabledFormFields[self::WOO_CHECKOUT_BLOCK_SUPPORT_ENABLED]) ) {                        
             $enabled = false;

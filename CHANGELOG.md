@@ -2,6 +2,19 @@
 
 ## Changelog ##
 
+## 2025-10-21 - version 3.13.0
+* Using `has_block_in_checkout` function in `shippingMethodsUpdated` method. [EWalletBlockCartModule.php]
+* Using `admin_notices` action instead of `wc_add_notice` function. [WCAccountModule.php]
+* Added own `userProfileUpdate` callback function to `edit_user_profile_update` action. [WCAccountModule.php]
+* Added a second attempt to save account data if an "Error while editing profile field" occurs. [WCAccountModule.php]
+
+## 2025-10-20 - version 3.12.0
+* Added `EWalletBlockCartHelper`, `EWalletBlockCartModule` classes.
+* Updated `MLMSoftEWalletBlockGateway` class. [MLMSoftEWalletBlockGateway.php]
+* Updated assets for `MLMSoftEWalletBlockGateway` class.
+* Updated `MLMSoftEWalletGateway` class. [MLMSoftEWalletGateway.php]
+* Updated `EWalletCartHelper` class. [EWalletCartHelper.php]
+
 ## 2025-10-17 - version 3.11.0
 * Before remove the coupon, check the order status. [EWalletCartModule.php]
 * Cancel an order containing an expired coupon. [EWalletCouponModule.php]

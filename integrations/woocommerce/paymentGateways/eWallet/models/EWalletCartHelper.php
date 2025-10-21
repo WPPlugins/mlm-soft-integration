@@ -11,6 +11,11 @@ use MLMSoft\traits\SingletonTrait;
 use WC_Cart;
 use WC_Coupon;
 
+/**
+ * @since 3.12.0
+ */
+use MLMSoft\integrations\woocommerce\paymentGateways\eWalletBlock\models\EWalletBlockCartHelper;
+
 class EWalletCartHelper
 {
     use SingletonTrait;
@@ -33,8 +38,24 @@ class EWalletCartHelper
     public function isCouponAppliedToCart()
     {
         if (empty($this->cart)) {
+            /**
+             * Cart prop is empty on checkout page when using block editor.
+             * @since 3.12.0
+             */
+            if ( EWalletBlockCartHelper::has_block_in_checkout() ) {
+                if ( WC()->cart && WC()->cart->get_applied_coupons() ) {
+                    foreach (WC()->cart->get_applied_coupons() as $couponCode) {
+                        if ( EWalletCoupon::isEWalletCoupon($couponCode) ) {
+                            return true;
+                        }
+                    }                   
+
+                }
+            }
+
             return false;
         }
+
         $coupons = $this->cart->get_coupons();
         /** @var WC_Coupon $coupon */
         foreach ($coupons as $coupon) {
@@ -111,7 +132,7 @@ class EWalletCartHelper
             if ( WCIntegrationOptions::getInstance()->wooCheckoutBlockSupportEnabled ) {
                 
                 /**
-                 * Cart is empty on checkout page when using block editor.
+                 * Cart prop is empty on checkout page when using block editor.
                  * @since 3.9.0
                  */
                 $accountId = self::getCurrentAccountId();
