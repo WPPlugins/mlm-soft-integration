@@ -9,6 +9,7 @@ use MLMSoft\core\models\user\MLMSoftRemoteUser;
 use MLMSoft\integrations\woocommerce\models\product\MLMSoftWCProduct;
 use MLMSoft\integrations\woocommerce\WCIntegration;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
+use MLMSoft\integrations\woocommerce\models\order\MLMSoftWCOrderItemProduct;
 use WC_Order;
 use WC_Product;
 use WP_User;
@@ -19,7 +20,6 @@ if (!class_exists(WC_Order::class)) {
 
 class MLMSoftWCOrder extends WC_Order
 {
-
     public const REFERRAL_ACCOUNT_ID_META_KEY = MLMSoftPlugin::PLUGIN_PREFIX . 'referral_account_id';
     public const VOLUMES_SENT_FLAG_META_KEY = MLMSoftPlugin::PLUGIN_PREFIX . 'volumes_sent';
     public const PAID_IN_BONUSES_META_KEY = MLMSoftPlugin::PLUGIN_PREFIX . 'paid_in_bonuses';
@@ -116,27 +116,34 @@ class MLMSoftWCOrder extends WC_Order
             return;
         }
 
-        $properties = $this->getVolumes();
+        /**
+         * @since 3.14.0
+         */
+        if ( $this->hasVolumeProductFields() ) {
+            $properties = $this->getOrderVolumes();
+        } else {
+            $properties = $this->getVolumes();
+        }
 
         $mlmsoftPlugin = MLMSoftPlugin::getInstance();
 
-		/**
-		 * Added $domainSignature property to $documentPayload.
-		 * @since 3.5.5
-		 */
-		$domainSignature = $this->getDomainSignature($mlmsoftPlugin->options);
-		
+        /**
+         * Added $domainSignature property to $documentPayload.
+         * @since 3.5.5
+         */
+        $domainSignature = $this->getDomainSignature($mlmsoftPlugin->options);
+        
         $documentPayload = [
             'accountId' => $accountId,
             'props' => $properties,
             'orderId' => $this->get_id(),
-			'domainSignature' => $domainSignature,
+            'domainSignature' => $domainSignature,
         ];
 
         $documentPayload = apply_filters_ref_array(self::VOLUMES_DOCUMENT_PAYLOAD_FILTER, [$documentPayload, $this]);
 
         $mlmsoftPlugin->api3->createDocument($documentName, $documentPayload);
-		
+
         /**
          * @since 3.5.4
          */
@@ -242,6 +249,14 @@ class MLMSoftWCOrder extends WC_Order
      */
     public function getInvoiceData()
     {
+        /**
+         * @since 3.14.0
+         */
+        $orderItemsHasVolumeProductFields = false;
+        if ( $this->hasVolumeProductFields() ) {
+            $orderItemsHasVolumeProductFields = true;
+        }
+
         $orderItems = $this->get_items();
         $invoiceItems = [];
         foreach ($orderItems as $orderItem) {
@@ -260,17 +275,25 @@ class MLMSoftWCOrder extends WC_Order
                 'count' => $quantity,
                 'discount' => 0
             ];
-            $volumes = $product->getVolumes();
+
+            /**
+             * @since 3.14.0
+             */
+            if ( $orderItemsHasVolumeProductFields ) {
+                $volumes = $this->getItemVolumes($orderItem);
+            } else {
+                $volumes = $product->getVolumes();
+            }
             foreach ($volumes as $property => $value) {
                 $invoiceItem['g:' . strtolower($property)] = $value;
             }
             $invoiceItems[] = $invoiceItem;
         }
 
-		/**
-		 * Added the walletId in the $couponItems.
-		 * @since 3.6.3
-		 */
+        /**
+         * Added the walletId in the $couponItems.
+         * @since 3.6.3
+         */
         $coupons = $this->get_coupons();
         $couponItems = [];
         /** @var \WC_Order_Item_Coupon $coupon */
@@ -280,7 +303,7 @@ class MLMSoftWCOrder extends WC_Order
                 'code' => $wcCoupon->get_code(),
                 'discount' => $wcCoupon->get_amount(null),
                 'type' => $wcCoupon->get_discount_type(),
-				'walletId' => $wcCoupon->get_meta('wallet_id')
+                'walletId' => $wcCoupon->get_meta('wallet_id')
             ];
         }
 
@@ -298,7 +321,6 @@ class MLMSoftWCOrder extends WC_Order
             'coupons' => $couponItems
         ];
     }
-
 
     private function createInvoiceData()
     {
@@ -319,27 +341,182 @@ class MLMSoftWCOrder extends WC_Order
             'invoice' => $this->getInvoiceData()
         ];
     }
-			
-	/**
-	 * @since 3.5.5
-	 */
+
+    /**
+     * @since 3.5.5
+     */
     private function getDomainSignature($options)
     {
-		if ( defined('MLMSOFT_OPTION_DOMAIN_SIGNATURE') ) {
-			return MLMSOFT_OPTION_DOMAIN_SIGNATURE;
-		}
-		
-		$domainSignature = $options->domainSignature;
+        if ( defined('MLMSOFT_OPTION_DOMAIN_SIGNATURE') ) {
+            /** @disregard */
+            return MLMSOFT_OPTION_DOMAIN_SIGNATURE;
+        }
+        
+        $domainSignature = $options->domainSignature;
 
-		if ( empty($domainSignature) ) {
-			$home_url = untrailingslashit(get_home_url());
-			$ds = str_replace(['http://','https://'], '', $home_url);
-			$ds = explode('.', $ds);
-			$ds = array_slice($ds, -2, 2);
-			$domainSignature = implode('.', $ds);
-			$options->__set('domainSignature', $domainSignature);
-		}
-		
-		return $domainSignature;
-    }	
+        if ( empty($domainSignature) ) {
+            $home_url = untrailingslashit(get_home_url());
+            $ds = str_replace(['http://','https://'], '', $home_url);
+            $ds = explode('.', $ds);
+            $ds = array_slice($ds, -2, 2);
+            $domainSignature = implode('.', $ds);
+            $options->__set('domainSignature', $domainSignature);
+        }
+        
+        return $domainSignature;
+    }
+
+    /**
+     * @since 3.14.0
+     * 
+     * @return array|mixed
+     */
+    public function getOrderVolumes()
+    {
+        $properties = [];
+
+        $orderItems = $this->get_items();
+
+        $productVolumeFields = WCIntegrationOptions::getInstance()->volumeProductFields;
+
+        /**
+         * @var integer $item_id
+         * @var \WC_Order_Item_Product $item
+         */
+        foreach ($orderItems as $item_id => $item) {
+            /** @var WC_Product $product */
+            $orderItemProduct = new MLMSoftWCOrderItemProduct( $item->get_id() );
+
+            $addProductVolumes = apply_filters(self::ADD_PRODUCT_VOLUMES_FILTER, $item);
+            if (!$addProductVolumes) {
+                continue;
+            }
+
+            foreach ($productVolumeFields as $field) {
+                // $alias = WCIntegration::PRODUCT_VOLUME_PROPERTY_META_PREFIX . $field['volumeProperty'];
+                $alias = $field['volumeProperty'];
+                
+                $volumeProperty = $field['volumeProperty'];
+                $value = $orderItemProduct->getMeta($alias);
+                switch ($field['type']) {
+                    case WCIntegration::PRODUCT_VOLUME_TYPE_STATUS:
+                        if (empty($value)) {
+                            break;
+                        }
+                        if (isset($properties[$volumeProperty])) {
+                            if ($properties[$volumeProperty] < $value) {
+                                $properties[$volumeProperty] = $value;
+                            }
+                        } else {
+                            $properties[$volumeProperty] = $value;
+                        }
+                        break;
+                    case WCIntegration::PRODUCT_VOLUME_TYPE_VOLUME:
+                        if (empty($value)) {
+                            $value = 0;
+                        }
+                        if (isset($properties[$volumeProperty])) {
+                            $properties[$volumeProperty] += $value * $item->get_quantity();
+                        } else {
+                            $properties[$volumeProperty] = $value * $item->get_quantity();
+                        }
+                        break;
+                }
+            }
+
+            /**
+             * Using `$orderItemProduct` instead of `$product`.
+             */
+            $properties = apply_filters_ref_array(self::PRODUCT_PROPERTIES_FILTER, [$properties, $orderItemProduct]);
+        }
+
+        return $properties;
+    }
+
+    /**
+     * @since 3.14.0
+     * 
+     * @return array|mixed
+     */
+    public function getItemVolumes($orderItem = null)
+    {
+        if ( is_null($orderItem) ) {
+            return [];
+        }
+        $orderItemProduct = new MLMSoftWCOrderItemProduct( $orderItem->get_id() );
+        return $orderItemProduct->getMetaData();
+    }
+
+    /**
+     * @since 3.14.0
+     */
+    public function getVolumeSum($alias = ''): float
+    {
+        $volumeSum = 0;
+        if ( $this->hasVolumeProductFields() ) {
+            foreach( $this->get_items('line_item') as $orderItem ) {
+                $orderItemProduct = new MLMSoftWCOrderItemProduct( $orderItem->get_id() );
+                $volumeSum += (float) $orderItemProduct->getMeta($alias) * $orderItemProduct->get_quantity();
+            }
+        } else {
+            //
+            foreach( $this->get_items('line_item') as $orderItem ) {
+                /** @disregard */
+                $product = new MLMSoftWCProduct($orderItem->get_product_id());
+                $volumeSum += (float) $product->getVolume($alias) * $orderItem->get_quantity();
+            }            
+        }
+
+        /**
+         * Allow to filter this volume sum.
+         *
+         * @since 3.14.0
+         * 
+         * @param float          $volumeSum Volume sum.
+         * @param string         $alias     The alias of meta key.
+         * @param MLMSoftWCOrder $this      This order.
+         */
+        $volumeSum = apply_filters('mlmsoft_integration_order_volume_sum', $volumeSum, $alias, $this);
+
+        return $volumeSum;
+    }
+
+    /**
+     * @since 3.14.0
+     */
+    public function getPVSum(): float
+    {
+        return $this->getVolumeSum('PV');
+    }
+
+    /**
+     * @since 3.14.0
+     */
+    public function getPVTotal(): float
+    {
+        return $this->getVolumeSum('PV');
+    }
+
+    /**
+     * @since 3.14.0
+     */
+    public function hasVolumeProductFields(): bool
+    {
+        $response = false;
+        foreach( $this->get_items('line_item') as $orderItem ) {
+            $orderItemProduct = new MLMSoftWCOrderItemProduct( $orderItem->get_id() );
+            if ( $orderItemProduct->getMetaData() === null ) {
+                //
+            } else {
+                /**
+                 * If at least one order's item product has a meta with the prefix `MLMSoftWCOrderItemProduct::META_PREFIX`, 
+                 * then we assume that the volume product fields (volume_product_fields) were loaded into the order items at the time of creation.
+                 */
+                $response = true;
+                break;
+            }
+            
+        }
+        return $response;
+    }    
 }

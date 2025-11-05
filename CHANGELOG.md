@@ -2,6 +2,9 @@
 
 ## Changelog ##
 
+## 2025-10-31 - version 3.14.0
+* Storing the volume product fields (@see `volume_product_fields` option) to order meta.
+
 ## 2025-10-21 - version 3.13.0
 * Using `has_block_in_checkout` function in `shippingMethodsUpdated` method. [EWalletBlockCartModule.php]
 * Using `admin_notices` action instead of `wc_add_notice` function. [WCAccountModule.php]
