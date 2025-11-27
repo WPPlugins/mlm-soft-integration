@@ -64,6 +64,11 @@ class WCAccountModule
         add_action('woocommerce_register_form', array($this, 'addSponsorField'), 1);
 
         /**
+         * @since 3.15.0
+         */
+        add_action('woocommerce_register_form_start', array($this, 'addBillingPhoneField'), 50);
+
+        /**
          * @since 3.13.0
          */
         add_action( 'admin_notices', [$this, 'adminNotices'] );
@@ -121,6 +126,32 @@ class WCAccountModule
     }
 
     /**
+     * Add a billing phone field to my-account page.
+     *
+     * @since 3.15.0
+     */
+    public function addBillingPhoneField()
+    {
+        $billingPhoneFieldStatus = $this->options->billingPhoneFieldStatus;
+
+        if (empty($billingPhoneFieldStatus) || 'disabled' === $billingPhoneFieldStatus) {
+            return;
+        }
+
+        $field = [
+            'type'              => 'text',
+            'label'             => __('Phone', 'woocommerce'),
+            'required'          => $billingPhoneFieldStatus === 'required' ? true : false,
+            'field_name'        => 'billing_phone',
+            'custom_attributes' => ['data-source' => 'msi']
+        ];
+
+        $value = !empty($_POST[WCIntegration::BILLING_PHONE_FIELD_NAME]) ? $_POST[WCIntegration::BILLING_PHONE_FIELD_NAME] : '';
+
+        woocommerce_form_field(WCIntegration::BILLING_PHONE_FIELD_NAME, $field, $value);
+    }
+
+    /**
      * Check the payment method before registering a new user on the checkout page 
      * to prevent the user and order from being created when the "Pay with bonus" option is selected.
      *
@@ -175,6 +206,86 @@ class WCAccountModule
             $errors->add('error', __('User with this email already exists.', 'mlmsoft-integration'), 'error');
             return $errors;
         }
+
+        /**
+         * @since 3.15.0
+         */
+
+        /**
+         * Billing Phone Field
+         */        
+        $billingPhoneFieldStatus = $this->options->billingPhoneFieldStatus;
+
+        $phone = isset($_REQUEST[WCIntegration::BILLING_PHONE_FIELD_NAME]) ? $_REQUEST[WCIntegration::BILLING_PHONE_FIELD_NAME] : false;
+
+        if ( $phone && is_string($billingPhoneFieldStatus) ) {
+
+            $phone = sanitize_text_field( stripslashes($phone) );
+            
+            $uniquenessCheck = false;
+            switch($billingPhoneFieldStatus) {
+                case 'enabled' :
+                    if ( ! empty($phone) ) {
+                        $uniquenessCheck = true;
+                    }
+                    break;
+                case 'required' :
+                    $uniquenessCheck = true;
+                    break;
+            }
+
+            if ( $uniquenessCheck ) {
+                $unique = MLMSoftRemoteUser::phoneUniqueness($phone);
+
+                if ( is_string($unique) ) {
+                    $errors->add('error', __($unique, 'mlmsoft-integration'), 'error');
+                    return $errors;
+                }
+
+                if ( ! $unique ) {
+                    $errors->add('error', __('An account with this phone number is already registered.', 'mlmsoft-integration'), 'error');
+                    return $errors;
+                }
+            }
+        }
+
+        /**
+         * External Billing Phone Field
+         */
+        $externalBillingPhoneFieldStatus = $this->options->externalBillingPhoneFieldStatus;
+
+        $phone = isset($_REQUEST[WCIntegration::EXTERNAL_BILLING_PHONE_FIELD_NAME]) ? $_REQUEST[WCIntegration::EXTERNAL_BILLING_PHONE_FIELD_NAME] : false;
+
+        if ( $phone && is_string($externalBillingPhoneFieldStatus) ) {
+
+            $phone = sanitize_text_field( stripslashes($phone) );
+            
+            $uniquenessCheck = false;
+            switch($externalBillingPhoneFieldStatus) {
+                case 'enabled' :
+                    if ( ! empty($phone) ) {
+                        $uniquenessCheck = true;
+                    }
+                    break;
+                case 'required' :
+                    $uniquenessCheck = true;
+                    break;
+            }
+
+            if ( $uniquenessCheck ) {
+                $unique = MLMSoftRemoteUser::phoneUniqueness($phone);
+
+                if ( is_string($unique) ) {
+                    $errors->add('error', __($unique, 'mlmsoft-integration'), 'error');
+                    return $errors;
+                }
+
+                if ( ! $unique ) {
+                    $errors->add('error', __('An account with this phone number is already registered.', 'mlmsoft-integration'), 'error');
+                    return $errors;
+                }
+            }
+        }        
 
         $referral = $this->getReferralFromRequest();
         if (is_wp_error($referral)) {

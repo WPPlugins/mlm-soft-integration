@@ -9,13 +9,20 @@ use MLMSoft\integrations\woocommerce\modules\WCAccountModule;
 use MLMSoft\integrations\woocommerce\modules\WCCheckoutModule;
 use MLMSoft\integrations\woocommerce\modules\WCOrderModule;
 use MLMSoft\integrations\woocommerce\modules\WCPaymentModule;
-use MLMSoft\integrations\woocommerce\modules\WCPaymentBlockModule; // @since 3.9.0
-use MLMSoft\integrations\woocommerce\modules\WCOnlineOfficeModule; // @since 3.7.0
+use MLMSoft\integrations\woocommerce\modules\WCPaymentBlockModule;
+use MLMSoft\integrations\woocommerce\modules\WCOnlineOfficeModule;
 use WC_Checkout;
 
 class WCIntegration extends MLMSoftIntegrationBase
 {
     public const SPONSOR_ID_FIELD_NAME = 'wc_integration_sponsor_id';
+
+    /**
+     * @since 3.15.0
+     */
+    public const BILLING_PHONE_FIELD_NAME = 'billing_phone';
+    public const EXTERNAL_BILLING_PHONE_FIELD_NAME = 'billing_phone';
+
     public const SPONSOR_REF_CODE_FIELD_NAME = 'wc_integration_sponsor_referral_code';
     public const SPONSOR_REF_CODE_FIELD_DATA_NAME = 'wc_integration_sponsor_referral_code_data';
 

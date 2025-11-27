@@ -11,6 +11,11 @@
  * 2025-03-12 Initial version
  * 2025-03-15 v.1.1.0
  *  - Added support for external modules to prevent conflicts.
+ * 2025-11-14 v.1.2.0
+ *  - Added Form Field panel
+ *  - Refactoring API Inspect
+ * 2025-11-24 v.1.3.0 
+ *  - Added routing.
  */
 
 namespace MLMSoft\admin;
@@ -24,6 +29,7 @@ use MLMSoft\admin\MLMSoftAdminPanel;
 use MLMSoft\admin\models\MLMSoftApiTestsForm;
 use MLMSoft\admin\models\MLMSoftOnlineOfficeForm;
 use MLMSoft\admin\models\MLMSoftWooBlockSupportForm;
+use MLMSoft\admin\models\MLMSoftFormFieldsForm;
 use MLMSoft\core\MLMSoftPlugin;
 
 class MLMSoftAdminExtraPanel
@@ -41,7 +47,7 @@ class MLMSoftAdminExtraPanel
     /**
      *
      */
-    protected $version = '1.1.0';
+    protected $version = '1.3.0';
     
     /**
      *
@@ -79,6 +85,13 @@ class MLMSoftAdminExtraPanel
             $this->forms['wooBlockSupportForm'] = [
                 'class'  => 'MLMSoftWooBlockSupportForm',
                 'params' => (new MLMSoftWooBlockSupportForm())->getParams()
+            ];
+            /**
+             * @since 3.15.0
+             */
+            $this->forms['formFieldsForm'] = [
+                'class'  => 'MLMSoftFormFieldsForm',
+                'params' => (new MLMSoftFormFieldsForm())->getParams()
             ];
         }
     }
@@ -145,7 +158,7 @@ class MLMSoftAdminExtraPanel
             <h1 class="wp-heading-inline">MLM Soft Integration v.<?php echo $fileData['Version']; ?>. Extra options</h1>
             <hr class="wp-header-end">
             <div id="app-root">Loading...</div>
-            <div class="field-wrapper nonce-field" style="">
+            <div class="field-wrapper nonce-field">
                 <?php echo wp_nonce_field(self::NONCE_ACTION, '_wpnonce', true, false); ?>
             </div>
         </div><!-- .wrap --><?php
@@ -181,7 +194,7 @@ class MLMSoftAdminExtraPanel
         /**
          * Deregister & dequeue internal scripts.
          */
-        if ( 0 ) { 
+        if ( 1 ) { 
             // @todo
             $internalScripts = [
                 'svg-painter',
@@ -217,6 +230,7 @@ class MLMSoftAdminExtraPanel
      
         $src = plugin_dir_url(MLMSOFT_V3_PLUGIN_FILE).'admin/assets/extraOptions/mlmsoft-extra-options.min.js';
         if ( defined('MLMSOFT_EXTERNAL_EXTRA_OPTIONS_SCRIPT') ) {
+            /** @disregard */
             $src = home_url(MLMSOFT_EXTERNAL_EXTRA_OPTIONS_SCRIPT.'mlmsoft-extra-options.min.js');
         }
 
@@ -225,10 +239,10 @@ class MLMSoftAdminExtraPanel
             $version .= '-'.time();
         }
 
-        $i18n['en_US'] = [
+        $l10n = [
             'Payment from bonus account' => 'Payment from bonus account',
             'Error loading payment info' => 'Error loading payment info',
-            'Save' => 'Save',
+            'Save' => __('Save'),
         ];
         
         $forms = [];
@@ -236,19 +250,34 @@ class MLMSoftAdminExtraPanel
             $forms[$formKey] = $data['params'];
         }
 
+        /**
+         * @since 3.15.2
+         */
+        $extraOptionsPath = add_query_arg(
+            [
+                'page' => MLMSoftPlugin::PLUGIN_PREFIX.'options_page'.self::PAGE_SUFFIX
+            ],
+            admin_url('admin.php')
+        );
+        $extraOptionsPath = str_replace(home_url('/'), '', $extraOptionsPath);
+
         $data = [
             'version'         => $this->version,
             'scope'           => 'admin',
             'forms'           => $forms,
-            'i18n'            => $i18n['en_US'],
+            'l10n'            => $l10n,
             'wpNonceId'       => '_wpnonce',
             'wpNonceSelector' => '#_wpnonce',
             'appStoreKey'     => 'mlmsoft/store/extraoptions',
             'processAjax'     => $this->getClassName().'_process_ajax',
             'ajaxurl'         => admin_url('admin-ajax.php'),
+            'userRegisterUrl' => wc_get_page_permalink('myaccount').'?action=register',
             'externalScript'  => defined('MLMSOFT_EXTERNAL_EXTRA_OPTIONS_SCRIPT') ? true : false,
             'thirdPartyModules'          => $this->getThirdPartyModules(),
             'saveFormOptionClass'        => 'form__option',
+            'locales'                    => ['en_US', 'ru_RU'],  // @since 3.15.2
+            'defaultLocale'              => 'en_US',             // @since 3.15.2
+            'extraOptionsPath'           => $extraOptionsPath,   // @since 3.15.2
             'checkoutCssPageExternalUrl' => add_query_arg(
                 [
                     'page' => MLMSoftPlugin::PLUGIN_PREFIX.'options_page'.MLMSoftAdminPanel::CHECKOUT_CSS_PAGE_SUFFIX
@@ -288,6 +317,7 @@ class MLMSoftAdminExtraPanel
         
         $src = plugin_dir_url(MLMSOFT_V3_PLUGIN_FILE).'admin/assets/extraOptions/mlmsoft-extra-options.min.css';
         if ( defined('MLMSOFT_EXTERNAL_EXTRA_OPTIONS_SCRIPT') ) {
+            /** @disregard */
             $src = home_url(MLMSOFT_EXTERNAL_EXTRA_OPTIONS_SCRIPT.'mlmsoft-extra-options.min.css');
         }       
 
@@ -346,7 +376,7 @@ class MLMSoftAdminExtraPanel
         if ( is_string($request) ) {
             parse_str($request, $request);
         }
-        
+
         if ( ! empty($request['nonce']) && false !== wp_verify_nonce($request['nonce'], self::NONCE_ACTION) ) {
                 
             switch ( $request['action'] ) {
@@ -386,6 +416,7 @@ class MLMSoftAdminExtraPanel
                     if ( isset($request['formName']) ) {
                         $formName = $request['formName'];
                     }
+
                     if ( ! empty($formName) && isset($this->forms[$formName]['class']) ) {
                         $class = 'MLMSoft\\admin\\models\\'.$this->forms[$formName]['class'];
                         $_response = (new $class())->saveFields($request);

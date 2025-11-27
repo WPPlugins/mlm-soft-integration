@@ -11,6 +11,9 @@ use MLMSoft\core\MLMSoftPlugin;
 /**
  * @since 3.9.0 Added properties: `wooCheckoutBlockSupportEnabled`.
  */
+/**
+ * @since 3.15.0 Added properties: `billingPhoneFieldStatus`, `externalBillingPhoneFieldStatus`.
+ */
 
 /**
  * @property boolean $enabled [enabled]
@@ -21,6 +24,8 @@ use MLMSoft\core\MLMSoftPlugin;
  * @property boolean $useCheckoutCss (false) [use_checkout_css]
  * @property string $checkoutCss [checkout_css]
  * @property boolean $wooCheckoutBlockSupportEnabled (false) [woo_checkout_block_support_enabled]
+ * @property string $billingPhoneFieldStatus [billing_phone_field_status]
+ * @property string $externalBillingPhoneFieldStatus [external_billing_phone_field_status]
  * @property array $volumeProductFields [volume_product_fields]
  * @property boolean $useDocuments (false) [use_documents]
  * @property string $createOrderDocument [create_order_doc]

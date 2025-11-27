@@ -1,8 +1,6 @@
 <?php
 
-
 namespace MLMSoft\core\models\user;
-
 
 use Exception;
 use MLMSoft\core\MLMSoftPlugin;
@@ -155,6 +153,44 @@ class MLMSoftRemoteUser
             'email' => $email
         ]);
         return $res['exists'];
+    }
+
+    /**
+     * @since 3.15.0
+     * 
+     * @return bool | string
+     */
+    public static function phoneUniqueness($phone)
+    {
+        $mlmsoftPlugin = MLMSoftPlugin::getInstance();
+        $response = false;
+        try {
+            $res = $mlmsoftPlugin->api3->post(
+                'account/uniqueness-check', 
+                [
+                    'phone' => $phone
+                ]
+            );
+        } catch (Exception $e) {
+
+            $exception = json_decode($e->getMessage());
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                return 'JSON decoding error';
+            }
+
+            if ( isset( $exception->error, $exception->error->fields, $exception->error->fields->phone ) ) {
+                $response = $exception->error->fields->phone[0] ?? false;
+            }
+
+            return $response;
+        }
+
+        if ( is_array($res) && $res['phoneUnique'] ) {
+            $response = true;
+        }
+
+        return $response;
     }
 
     public static function createNew($login, $password, $sponsorId, $profile)

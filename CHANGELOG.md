@@ -2,6 +2,17 @@
 
 ## Changelog ##
 
+## 2025-11-24 - version 3.15.2
+* Added routing for extra options page.
+
+## 2025-11-20 - version 3.15.1
+* Updated `About form fields` description. [AboutFormFields.php]
+* Updated translations for extra options page. [MLMSoftAdminExtraPanel.php]
+* Updated CSS rules for extra options page. [mlmsoft-extra-options.min.css]
+
+## 2025-11-17 - version 3.15.0
+* The `billing_phone` field can be added to the `my-account` registration form and processed before account creation.
+
 ## 2025-10-31 - version 3.14.0
 * Storing the volume product fields (@see `volume_product_fields` option) to order meta.
 

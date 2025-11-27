@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: MLM Soft Integration\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-05-28 10:52+0000\n"
-"PO-Revision-Date: 2025-09-02 10:11+0700\n"
+"PO-Revision-Date: 2025-11-16 23:01+0700\n"
 "Last-Translator: \n"
 "Language-Team: English (United States)\n"
 "Language: en_US\n"
@@ -243,3 +243,9 @@ msgstr "optional"
 
 msgid "User with this email already exists."
 msgstr "User with this email already exists."
+
+msgid "phone must be a valid phone number"
+msgstr "Phone must be a valid phone number"
+
+msgid "An account with this phone number is already registered."
+msgstr "An account with this phone number is already registered."
