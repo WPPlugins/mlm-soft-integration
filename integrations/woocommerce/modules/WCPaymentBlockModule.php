@@ -29,11 +29,18 @@ class WCPaymentBlockModule
         }
         
         /**
+         * @obsolete
+         *
          * Hook the custom function to the 'woocommerce_blocks_loaded' action.
          * 
          * @see woocommerce\src\Blocks\Domain\Bootstrap.php
          */
-        add_action( 'woocommerce_blocks_loaded', [$this, 'registerPaymentGateways'] );
+        // add_action( 'woocommerce_blocks_loaded', [$this, 'registerPaymentGateways'] );
+
+        /**
+         * @since 3.15.6
+         */
+        $this->registerPaymentGateways();
         
         /**
          * @see woocommerce\includes\class-wc-cart.php

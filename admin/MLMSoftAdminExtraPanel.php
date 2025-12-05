@@ -16,6 +16,11 @@
  *  - Refactoring API Inspect
  * 2025-11-24 v.1.3.0 
  *  - Added routing.
+ * 2025-12-01 v.1.4.0 
+ *  - Added Checkout options tab.
+ *  - Woocommerce block support tab is deprecated.
+ * 2025-12-04 v.1.5.0
+ *  - Added new params for MLMSoftWooCheckoutSupportForm.
  */
 
 namespace MLMSoft\admin;
@@ -28,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use MLMSoft\admin\MLMSoftAdminPanel;
 use MLMSoft\admin\models\MLMSoftApiTestsForm;
 use MLMSoft\admin\models\MLMSoftOnlineOfficeForm;
-use MLMSoft\admin\models\MLMSoftWooBlockSupportForm;
+use MLMSoft\admin\models\MLMSoftWooCheckoutSupportForm;
 use MLMSoft\admin\models\MLMSoftFormFieldsForm;
 use MLMSoft\core\MLMSoftPlugin;
 
@@ -47,7 +52,7 @@ class MLMSoftAdminExtraPanel
     /**
      *
      */
-    protected $version = '1.3.0';
+    protected $version = '1.5.0';
     
     /**
      *
@@ -74,6 +79,7 @@ class MLMSoftAdminExtraPanel
     public function setProps()
     {
         if ( is_null($this->forms) ) {
+            
             $this->forms['onlineOfficeForm'] = [
                 'class'  => 'MLMSoftOnlineOfficeForm',
                 'params' => (new MLMSoftOnlineOfficeForm())->getParams()
@@ -82,10 +88,13 @@ class MLMSoftAdminExtraPanel
                 'class'  => 'MLMSoftApiTestsForm',
                 'params' => (new MLMSoftApiTestsForm())->getParams()
             ];
-            $this->forms['wooBlockSupportForm'] = [
-                'class'  => 'MLMSoftWooBlockSupportForm',
-                'params' => (new MLMSoftWooBlockSupportForm())->getParams()
-            ];
+            /**
+             * @since 3.15.5
+             */            
+            $this->forms['wooCheckoutSupportForm'] = [
+                'class'  => 'MLMSoftWooCheckoutSupportForm',
+                'params' => (new MLMSoftWooCheckoutSupportForm())->getParams()
+            ];            
             /**
              * @since 3.15.0
              */
@@ -260,7 +269,7 @@ class MLMSoftAdminExtraPanel
             admin_url('admin.php')
         );
         $extraOptionsPath = str_replace(home_url('/'), '', $extraOptionsPath);
-
+         
         $data = [
             'version'         => $this->version,
             'scope'           => 'admin',
@@ -283,7 +292,7 @@ class MLMSoftAdminExtraPanel
                     'page' => MLMSoftPlugin::PLUGIN_PREFIX.'options_page'.MLMSoftAdminPanel::CHECKOUT_CSS_PAGE_SUFFIX
                 ], 
                 'admin.php'
-            ),
+            )
         ];
 
         /**

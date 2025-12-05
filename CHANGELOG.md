@@ -2,6 +2,28 @@
 
 ## Changelog ##
 
+## 2025-12-05 - version 3.15.7
+* Fixed the coupon be cancelled if it had already been used in an order.
+
+## 2025-12-04 - version 3.15.6
+* Using the `wooCheckoutPreserveShippingMethod` option to preserve the shipping method when applying an EWallet coupon.
+* The rule to cancel an unpaid order with an expired coupon has been changed.
+* Using the `woocommerce_blocks_loaded` action is deprecated. [WCPaymentBlockModule.php]
+* MLMSoftAdminExtraPanel v.1.5.0
+* Added new params for `MLMSoftWooCheckoutSupportForm`.
+* Updated extra options, eWallet Block assets.
+
+## 2025-12-01 - version 3.15.5
+* Added new Checkout options tab.
+* Added `woo_checkout_preserve_shipping_method` option.
+* Woocommerce block support tab is deprecated.
+
+## 2025-11-28 - version 3.15.4
+* Added routing to the extra options page.
+
+## 2025-11-26 - version 3.15.3
+* Fixed issue with shipping method reset when applying bonus coupon. The selected shipping method is now preserved after applying eWallet coupon if it's still available. [EWalletCartHelper.php]
+
 ## 2025-11-24 - version 3.15.2
 * Added routing for extra options page.
 
@@ -165,4 +187,3 @@
 * Class `MLMSoftLocalUser`: Using `update_user_meta` function only to prevent adding multiple meta for each update.
   ( @see Description https://developer.wordpress.org/reference/functions/update_user_meta/ )
 * Class `MLMSoftAdminPanel`: Revising of the function with the addition of an action.
-

@@ -112,7 +112,12 @@ class EWalletCouponModule
     {
         if (EWalletCoupon::isEWalletCoupon($code)) {
             $coupon = new EWalletCoupon($code);
-            if ($coupon->get_usage_count(null)) {
+
+            /**
+             * The rule to cancel an unpaid order with an expired coupon has been changed.
+             * @since 3.15.6
+             */
+            if ( $coupon->get_usage_count(null) == 0 && $coupon->isPaid() ) {
                 /**
                  * Cancel an order containing an expired coupon.
                  * 
@@ -121,6 +126,14 @@ class EWalletCouponModule
                 $this->cancelOrder($code);
                 return;
             }
+
+            /**
+             * @since 3.15.7
+             */
+            if ( $coupon->get_usage_count(null) > 0 ) {
+                return;
+            }
+
             $operationTypeId = $this->getCancelPaymentWalletOperationTypeId();
             $coupon->cancelPayment($operationTypeId);
             $coupon->delete();

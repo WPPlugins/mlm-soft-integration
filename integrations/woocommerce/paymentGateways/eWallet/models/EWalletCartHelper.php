@@ -95,6 +95,25 @@ class EWalletCartHelper
             $accountId = self::getCurrentAccountId();
             $coupon = EWalletCouponModule::prepareCoupon($coupon, $accountId);
             $operationTypeId = $this->couponModule->getPayWalletOperationTypeId();
+
+            /**
+             * @since 3.15.6
+             */
+            $preserveShippingMethod = WCIntegrationOptions::getInstance()->wooCheckoutPreserveShippingMethod;
+            if ( $preserveShippingMethod ) {
+                
+                /**
+                 * Save the selected shipping method before applying the coupon
+                 * @since 3.15.3
+                 */
+                $previousShippingMethods = array();
+                try {
+                    $previousShippingMethods = \WC()->session->get('chosen_shipping_methods', array());
+                } catch (Exception $e) {
+                    // If a session error occurs, simply don't attempt to restore shipping.
+                }
+            }
+
             try {
                 $coupon->payFromWallet($operationTypeId);
             } catch (Exception $exception) {
@@ -103,6 +122,42 @@ class EWalletCartHelper
             }
             as_schedule_single_action(time() + EWalletCouponModule::E_WALLET_EXPIRATION_TIME, EWalletCouponModule::E_WALLET_COUPON_EXPIRED_ACTION, [$coupon->get_code()]);
             $this->cart->apply_coupon($coupon->get_code());
+
+            /**
+             * @since 3.15.6
+             */
+            if ( $preserveShippingMethod ) {
+                
+                /**
+                 * Attempt to restore the selected shipping method if it is still available after recalculating the cart and list of rates.
+                 * @since 3.15.3
+                 */
+                if (!empty($previousShippingMethods) && is_array($previousShippingMethods)) {
+                    try {
+                        $packages    = \WC()->shipping()->get_packages();
+                        $currentChosen = \WC()->session->get('chosen_shipping_methods', array());
+
+                        if (!empty($packages) && is_array($packages)) {
+                            foreach ($previousShippingMethods as $index => $rateId) {
+                                if (
+                                    isset($packages[$index])
+                                    && isset($packages[$index]['rates'])
+                                    && is_array($packages[$index]['rates'])
+                                    && isset($packages[$index]['rates'][$rateId])
+                                ) {
+                                    // The old tariff is still available - restore it
+                                    $currentChosen[$index] = $rateId;
+                                }
+                            }
+
+                            \WC()->session->set('chosen_shipping_methods', $currentChosen);
+                        }
+                    } catch (Exception $e) {
+                        // If something went wrong while restoring shipping, ignore it.
+                        // Leave WooCommerce's default behavior.
+                    }
+                }
+            }
         }
     }
 
