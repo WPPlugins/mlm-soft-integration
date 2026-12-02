@@ -42,6 +42,25 @@ abstract class ComponentLoaderBase
         $this->enqueue();
         $propsArray = [];
         foreach ($props as $key => $value) {
+            /**
+             * Boolean props need real HTML boolean-attribute semantics,
+             * not a plain string cast: `(string) false` is '', which used
+             * to render as `key=""` — an attribute that IS present, with
+             * an empty value. A custom element that checks for the
+             * attribute's mere presence (the same convention native
+             * boolean attributes like `disabled`/`checked` use) reads
+             * that as true regardless of the empty value, so a `false`
+             * prop never actually turned anything off.
+             *
+             * @since 3.38.0 Fixed boolean props always rendering as "on".
+             */
+            if (false === $value || null === $value) {
+                continue;
+            }
+            if (true === $value) {
+                $propsArray[] = $key;
+                continue;
+            }
             $propsArray[] = $key . '="' . $value . '"';
         }
         $propsString = implode(' ', $propsArray);

@@ -1,6 +1,13 @@
 <?php
-
+/**
+ * File: WPOptionsBase.php
+ */
 namespace MLMSoft\core\base;
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 use MLMSoft\admin\MLMSoftAdminApi;
 use MLMSoft\lib\helpers\PhpDocHelper;
@@ -17,6 +24,9 @@ abstract class WPOptionsBase
 
     private $optionsInfo = [];
 
+    /**
+     * Constructor.
+     */
     public function __construct()
     {
         self::$isMultisite = function_exists('get_network');
@@ -153,3 +163,5 @@ abstract class WPOptionsBase
         return $raw;
     }
 }
+
+# --- EOF

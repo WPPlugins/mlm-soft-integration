@@ -36,16 +36,17 @@ class MLMSoftApiTestsForm
     }
 
     /**
-     *
+     * 
      */
-    public function ping($endpoint) {
-        
+    public function ping(string $endpoint)
+    {
         static $plugin = null;
         
         if ( is_null($plugin) ) {
             $plugin = MLMSoftPlugin::getInstance();
         }
 
+        $message = '';
         try {
             $response = $plugin->api3->get($endpoint);
         } catch (\Exception $e) {
@@ -93,7 +94,27 @@ class MLMSoftApiTestsForm
     {
         $response = $this->ping("account/$id/property");
         return $response;
-    }    
+    }
+
+    /**
+     * @since 3.19.8
+     */
+    public function getQueueStatus(): bool | array
+    {
+        static $plugin = null;
+        
+        if ( is_null($plugin) ) {
+            $plugin = MLMSoftPlugin::getInstance();
+        }
+
+        try {
+            $response = $plugin->api3->get('app/queue-status');
+        } catch (\Exception $e) {
+            $response = false;
+        }
+        
+        return $response;
+    }       
 }
 
 # --- EOF

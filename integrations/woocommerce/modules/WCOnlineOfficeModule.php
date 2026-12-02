@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Exception;
 use MLMSoft\core\models\user\MLMSoftLocalUser;
+use MLMSoft\core\models\user\MLMSoftRemoteUser;
 
 class WCOnlineOfficeModule
 {
@@ -217,10 +218,19 @@ class WCOnlineOfficeModule
         if ( ! is_null($response) ) {
             return $response;
         }
-        
+ 
+        /**
+         * @since 3.19.10
+         */
+        $tokens = get_transient( MLMSoftRemoteUser::TRANSIENT_TOKENS_KEY.md5($login) );
+        if ( is_array( $tokens ) ) {
+            delete_transient( MLMSoftRemoteUser::TRANSIENT_TOKENS_KEY.md5($login) );
+            return $tokens;
+        }
+
         /**
          * Request tokens.
-         */				
+         */
         try {
             $response = $this->mlmsoftPlugin->api3->post(
                 "auth/login", 

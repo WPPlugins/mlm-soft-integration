@@ -2,26 +2,34 @@
 
 namespace MLMSoft\integrations\woocommerce\models\product;
 
-use MLMSoft\integrations\woocommerce\WCIntegration;
-use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 use WC_Product;
+use MLMSoft\traits\ProductTrait;
+use MLMSoft\integrations\woocommerce\WCIntegration;
+use MLMSoft\integrations\woocommerce\interfaces\MLMSoftProductInterface;
 
-class MLMSoftWCProduct extends WC_Product
+/**
+ * @since 3.15.10
+ */
+class MLMSoftWCProduct extends WC_Product implements MLMSoftProductInterface
 {
-    public function getVolumes()
+    use ProductTrait;
+
+    /**
+     * Constructor.
+     */
+    public function __construct( $product = 0 )
     {
-        $productVolumeFields = WCIntegrationOptions::getInstance()->volumeProductFields;
-        $result = [];
-
-        foreach ($productVolumeFields as $field) {
-            $propertyAlias = $field['volumeProperty'];
-            $value = $this->getVolume($propertyAlias);
-            $result[$propertyAlias] = $value;
+        parent::__construct( $product );
+        if ( $product instanceof WC_Product ) {
+            $this->originType = $product->get_type();
         }
-
-        return $result;
     }
-
+    
     public function getVolume($alias)
     {
         $alias = WCIntegration::PRODUCT_VOLUME_PROPERTY_META_PREFIX . $alias;

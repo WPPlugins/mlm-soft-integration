@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: MLM Soft Integration\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-05-28 10:52+0000\n"
-"PO-Revision-Date: 2025-11-16 23:05+0700\n"
+"PO-Revision-Date: 2026-07-16 15:31+0700\n"
 "Last-Translator: \n"
 "Language-Team: Русский\n"
 "Language: ru_RU\n"
@@ -165,9 +165,6 @@ msgstr "Оплата с электронного кошелька - {{couponCode
 msgid "Payment from {{couponCode}} created successfully"
 msgstr "Оплата с помощью {{couponCode}} создана успешно"
 
-msgid "Pos order created. Document id: {{documentId}}"
-msgstr "Заказ в POS создан успешно. ID документа: {{documentId}}"
-
 msgid "You should %1sEnable coupons%2s to start using"
 msgstr "Для использования нужно %1sВключить купоны%2s"
 
@@ -217,6 +214,15 @@ msgstr "Доступ к вашему аккаунту ограничен. Обр
 msgid "Order loaded to NRM"
 msgstr "Заказ загружен в NRM"
 
+msgid "Total %s"
+msgstr "Итого %s"
+
+msgid "Volumes are not sent: the order items have no volume fields snapshot (_msi_*). Fill in the snapshot for this order to send volumes."
+msgstr "Объемы не отправлены: у позиций заказа нет снимка полей объемов (_msi_*). Заполните снимок для этого заказа, чтобы отправить объемы."
+
+msgid "Login or password is incorrect"
+msgstr "Неверный логин или пароль"
+
 msgid "Page not found"
 msgstr "Страница не найдена"
 
@@ -249,3 +255,87 @@ msgstr "Телефон должен быть действительным ном
 
 msgid "An account with this phone number is already registered."
 msgstr "Аккаунт с таким номером телефона уже зарегистрирован."
+
+msgid "The order (with status %1s) was cancelled along with the coupon %2s"
+msgstr "Заказ (со статусом %1s) был отменен вместе с купоном %2s"
+
+msgid "EWallet"
+msgstr "Бонусный кошелек"
+
+msgid "Account"
+msgstr "Аккаунт"
+
+msgid "Coupon cancellation is not possible for security reasons."
+msgstr "Отмена купона невозможна по соображениям безопасности."
+
+msgid "The payment process is in progress..."
+msgstr "Идет процесс оплаты..."
+
+msgid "Coupon already applied to cart"
+msgstr "Купон уже использован в корзине"
+
+msgid "Missing required profile field"
+msgstr "Не заполнено требуемое поле"
+
+msgid "Missing required profile fields"
+msgstr "Не заполнены требуемые поля"
+
+msgid "This payment from an e-wallet belongs to another account"
+msgstr "Эта оплата с бонусного кошелька принадлежит другому аккаунту"
+
+msgid ""
+"Payment with bonuses ({{amount}}) exceeds the maximum for this order "
+"({{maxAmount}}). The bonuses have been returned to your wallet, please pay "
+"with bonuses again."
+msgstr ""
+"Оплата бонусами ({{amount}}) превышает максимум для этого заказа "
+"({{maxAmount}}). Бонусы возвращены на кошелёк, пожалуйста, оплатите бонусами "
+"заново."
+
+msgid ""
+"Payment with bonuses ({{amount}}) exceeds the maximum for this order "
+"({{maxAmount}}). The payment could not be cancelled automatically, please "
+"contact support."
+msgstr ""
+"Оплата бонусами ({{amount}}) превышает максимум для этого заказа "
+"({{maxAmount}}). Отменить оплату автоматически не удалось, пожалуйста, "
+"обратитесь в поддержку."
+
+msgid "Sponsor: {{sponsor}}"
+msgstr "Спонсор: {{sponsor}}"
+
+msgid "WP user"
+msgstr "Пользователь WP"
+
+msgid "Paid"
+msgstr "Оплачено"
+
+msgid "Remote account not found."
+msgstr "Удаленный аккаунт не найден."
+
+msgid "Order not found"
+msgstr "Заказ не найден"
+
+msgid "Not in the order"
+msgstr "Нет в заказе"
+
+msgid "This coupon is orphaned"
+msgstr "Купон отвязан от заказа"
+
+msgid "The order has orphaned coupons"
+msgstr "У заказа есть отвязанные купоны"
+
+msgid "The coupon refers to order #%s, but the order is not found."
+msgstr "Купон ссылается на заказ #%s, но заказ не найден."
+
+msgid "These coupons refer to order #%s, but the order does not contain them. Their bonuses may have been debited twice for one order."
+msgstr "Эти купоны ссылаются на заказ #%s, но в заказе их нет. Бонусы по ним могли быть списаны дважды за один заказ."
+
+msgid "Check the wallet operations in NRM before returning the bonuses or contact support."
+msgstr "Перед возвратом бонусов проверьте операции по кошельку в NRM или обратитесь в поддержку."
+
+msgid "The coupon refers to order #%s, but the order does not contain it."
+msgstr "Купон ссылается на заказ #%s, но в заказе его нет."
+
+msgid "Bonuses for this order may have been written off twice."
+msgstr "Бонусы за этот заказ могли быть списаны дважды."

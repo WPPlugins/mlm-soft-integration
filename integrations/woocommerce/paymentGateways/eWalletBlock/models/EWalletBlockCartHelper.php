@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * File: EWalletBlockCartHelper.php
  *
@@ -8,6 +10,11 @@
  */
 
 namespace MLMSoft\integrations\woocommerce\paymentGateways\eWalletBlock\models;
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 use MLMSoft\traits\SingletonTrait;
 

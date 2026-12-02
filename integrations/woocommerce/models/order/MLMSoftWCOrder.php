@@ -1,12 +1,23 @@
 <?php
+/**
+ * File: MLMSoftWCOrder.php
+ */
 
 namespace MLMSoft\integrations\woocommerce\models\order;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+use Automattic\WooCommerce\Enums\ProductType;
+use MLMSoft\core\MLMSoftOptions;
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\core\models\user\MLMSoftLocalUser;
 use MLMSoft\core\models\user\MLMSoftReferral;
 use MLMSoft\core\models\user\MLMSoftRemoteUser;
 use MLMSoft\integrations\woocommerce\models\product\MLMSoftWCProduct;
+use MLMSoft\integrations\woocommerce\models\product\MLMSoftWCProductVariation;
 use MLMSoft\integrations\woocommerce\WCIntegration;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
 use MLMSoft\integrations\woocommerce\models\order\MLMSoftWCOrderItemProduct;
@@ -43,7 +54,19 @@ class MLMSoftWCOrder extends WC_Order
      */
     public function setReferral($referral)
     {
-        update_post_meta($this->id, self::REFERRAL_ACCOUNT_ID_META_KEY, $referral->getAccountField('id'));
+        /**
+         * @since 3.37.0 @see MLM-4178 Order meta goes through the CRUD layer, so it lands in
+         *               whichever store WooCommerce treats as authoritative — `wp_postmeta` in
+         *               compatibility mode, `wp_wc_orders_meta` once HPOS is switched on. The
+         *               guard replaces what `update_post_meta(0, ...)` used to do for free:
+         *               refuse silently instead of writing a row nothing can ever read back.
+         */
+        if ( ! $this->get_id() ) {
+            return;
+        }
+
+        $this->update_meta_data(self::REFERRAL_ACCOUNT_ID_META_KEY, $referral->getAccountField('id'));
+        $this->save();
     }
 
     /**
@@ -51,7 +74,12 @@ class MLMSoftWCOrder extends WC_Order
      */
     public function getReferralId()
     {
-        return get_post_meta($this->get_id(), self::REFERRAL_ACCOUNT_ID_META_KEY, true);
+        /**
+         * @since 3.37.0 @see MLM-4178
+         *
+         * `get_meta()` returns '' for a missing key, exactly as `get_post_meta(..., true)` did.
+         */
+        return $this->get_meta(self::REFERRAL_ACCOUNT_ID_META_KEY);
     }
 
     /**
@@ -90,22 +118,33 @@ class MLMSoftWCOrder extends WC_Order
             return;
         }
         $mlmsoftPlugin = MLMSoftPlugin::getInstance();
+        /** @disregard */
         $mlmsoftPlugin->api3->createDocument($documentName, $payload);
     }
 
     /**
+     * @since 3.27.0 Added $forceCreateDocument parameter.
+     * 
+     * For testing purposes, set the `$forceCreateDocument` parameter to `false`
+     * to retrieve the $response array instead of sending the document to NRM.
+     * 
      * @param string $documentName
+     * @param bool   $forceCreateDocument
+     * 
      * @throws \HttpException
+     * @return void|array
      */
-    public function sendVolumes($documentName)
+    public function sendVolumes($documentName, bool $forceCreateDocument = true)
     {
         $accountId = $this->getOwnedAccountId();
         if (!$accountId) {
             $accountId = $this->getReferralId();
         }
 
-        if ($this->isVolumesSent()) {
-            return;
+        if ( $forceCreateDocument ) {
+            if ($this->isVolumesSent()) {
+                return;
+            }
         }
 
         if (!$accountId) {
@@ -118,12 +157,11 @@ class MLMSoftWCOrder extends WC_Order
 
         /**
          * @since 3.14.0
+         * @since 3.32.0 Delegated to `getVolumeTotals()` (single source of truth,
+         *               shared with the order edit screen totals). Reads only the
+         *               order items snapshot, never the current product card.
          */
-        if ( $this->hasVolumeProductFields() ) {
-            $properties = $this->getOrderVolumes();
-        } else {
-            $properties = $this->getVolumes();
-        }
+        $properties = $this->getVolumeTotals();
 
         $mlmsoftPlugin = MLMSoftPlugin::getInstance();
 
@@ -131,23 +169,42 @@ class MLMSoftWCOrder extends WC_Order
          * Added $domainSignature property to $documentPayload.
          * @since 3.5.5
          */
-        $domainSignature = $this->getDomainSignature($mlmsoftPlugin->options);
+        $domainSignature = $this->getDomainSignature();
         
         $documentPayload = [
-            'accountId' => $accountId,
-            'props' => $properties,
-            'orderId' => $this->get_id(),
+            'accountId'       => $accountId,
+            'props'           => $properties,
+            'orderId'         => $this->get_id(),
             'domainSignature' => $domainSignature,
         ];
 
         $documentPayload = apply_filters_ref_array(self::VOLUMES_DOCUMENT_PAYLOAD_FILTER, [$documentPayload, $this]);
 
+        /**
+         * @since 3.27.0
+         */
+        if ( ! $forceCreateDocument ) {
+            $response = [
+                'documentName'    => $documentName,
+                'documentPayload' => $documentPayload
+            ];
+
+            return $response;
+        }
+
+        /** @disregard */
         $mlmsoftPlugin->api3->createDocument($documentName, $documentPayload);
 
         /**
          * @since 3.5.4
+         * @since 3.37.0 @see MLM-4178 Written through the CRUD layer. Before this the flag went
+         *               to `wp_postmeta` even on an HPOS-only site, where WooCommerce neither
+         *               shows nor reads it — on top-lak.shop that had put 42 617 rows out of reach.
          */
-        update_post_meta($this->get_id(), self::VOLUMES_SENT_FLAG_META_KEY, true);
+        if ( $this->get_id() ) {
+            $this->update_meta_data(self::VOLUMES_SENT_FLAG_META_KEY, true);
+            $this->save();
+        }
 
         do_action(self::VOLUMES_SENT_ACTION, $this, $properties);
     }
@@ -206,7 +263,14 @@ class MLMSoftWCOrder extends WC_Order
                 $value = $product->get_meta($alias);
                 switch ($field['type']) {
                     case WCIntegration::PRODUCT_VOLUME_TYPE_STATUS:
-                        if (empty($value)) {
+                        /**
+                         * `0` / `'0'` are valid `status` values (e.g. enum `ProductType = 0`
+                         * or boolean-like `IsCommissionable = 0`) and must not be treated
+                         * as "not set". Only a real absence of the value is skipped.
+                         *
+                         * @since 3.32.0
+                         */
+                        if ($value === null || $value === '') {
                             break;
                         }
                         if (isset($properties[$volumeProperty])) {
@@ -241,7 +305,15 @@ class MLMSoftWCOrder extends WC_Order
      */
     public function isVolumesSent()
     {
-        return get_post_meta($this->get_id(), self::VOLUMES_SENT_FLAG_META_KEY, true) === '1';
+        /**
+         * @since 3.37.0 @see MLM-4178
+         *
+         * Deliberately looser than the `=== '1'` this replaces. The stored value is still '1',
+         * but within the request that just wrote it `get_meta()` hands back the PHP `true` held
+         * in memory, which no string comparison would accept — and answering "not sent" there
+         * would send the volumes to NRM a second time.
+         */
+        return ! empty($this->get_meta(self::VOLUMES_SENT_FLAG_META_KEY));
     }
 
     /**
@@ -261,8 +333,20 @@ class MLMSoftWCOrder extends WC_Order
         $invoiceItems = [];
         foreach ($orderItems as $orderItem) {
             $orderItemData = $orderItem->get_data();
-            /** @var MLMSoftWCProduct $product */
-            $product = new MLMSoftWCProduct(wc_get_product($orderItemData['product_id']));
+
+            /**
+             * Usage product variations.
+             * 
+             * @since 3.15.10
+             */
+            if ( (int) $orderItemData['variation_id'] > 0 ) {
+                /** @var MLMSoftWCProductVariation $product */
+                $product = new MLMSoftWCProductVariation( wc_get_product_object(ProductType::VARIATION, $orderItemData['variation_id']) );
+            } else {
+                /** @var MLMSoftWCProduct $product */
+                $product = new MLMSoftWCProduct(wc_get_product($orderItemData['product_id']));
+            }
+            
             $quantity = $orderItem->get_quantity();
             $price = $product->get_price(null);
             $currency = $this->get_currency(null);
@@ -307,21 +391,40 @@ class MLMSoftWCOrder extends WC_Order
             ];
         }
 
-        return [
-            'id' => $this->get_id(),
+        /**
+         * @since 3.17.2 Added `shipping_cost` prop.
+         * If you use taxes, then $this->get_shipping_total() + $this->get_shipping_tax()
+         */
+        $invoiceData = [
+            'id'     => $this->get_id(),
             'status' => WCIntegration::WC_STATUS_TO_MLMSOFT_INVOICE_STATUS[$this->get_status(null)],
             'amount' => $this->get_total(null),
             'subtotalAmount' => $this->get_subtotal(),
-            'a' => $this->get_discount_total(null),
-            'comment' => '',
+            'a'              => $this->get_discount_total(null),
+            'shipping_cost'  => $this->get_shipping_total(null),
+            'comment'        => '',
             'data' => [
-                'sum' => $this->get_total(null) . ' ' . $this->get_currency(null),
+                'sum'   => $this->get_total(null) . ' ' . $this->get_currency(null),
                 'items' => $invoiceItems
             ],
             'coupons' => $couponItems
         ];
+        
+        /**
+         * Allow filtering of invoice data.
+         *
+         * @since 3.19.8
+         * 
+         * @param array          $invoiceData Invoice data.
+         * @param MLMSoftWCOrder $this        This order.
+         */
+        $invoiceData = apply_filters_ref_array('mlmsoft_integration_get_invoice_data', [$invoiceData, $this]);
+        return $invoiceData;
     }
 
+    /**
+     * 
+     */
     private function createInvoiceData()
     {
         $localUser = $this->getLocalUser();
@@ -344,26 +447,15 @@ class MLMSoftWCOrder extends WC_Order
 
     /**
      * @since 3.5.5
+     * @since 3.50.0 MLM-4786 Delegated to `MLMSoftOptions::getDomainSignature()`: the full host
+     *               of home_url() (was: the last two levels only). The `domain_signature` option
+     *               and the `MLMSOFT_OPTION_DOMAIN_SIGNATURE` constant are no longer used.
+     *
+     * @return string
      */
-    private function getDomainSignature($options)
+    private function getDomainSignature()
     {
-        if ( defined('MLMSOFT_OPTION_DOMAIN_SIGNATURE') ) {
-            /** @disregard */
-            return MLMSOFT_OPTION_DOMAIN_SIGNATURE;
-        }
-        
-        $domainSignature = $options->domainSignature;
-
-        if ( empty($domainSignature) ) {
-            $home_url = untrailingslashit(get_home_url());
-            $ds = str_replace(['http://','https://'], '', $home_url);
-            $ds = explode('.', $ds);
-            $ds = array_slice($ds, -2, 2);
-            $domainSignature = implode('.', $ds);
-            $options->__set('domainSignature', $domainSignature);
-        }
-        
-        return $domainSignature;
+        return MLMSoftOptions::getDomainSignature();
     }
 
     /**
@@ -400,7 +492,14 @@ class MLMSoftWCOrder extends WC_Order
                 $value = $orderItemProduct->getMeta($alias);
                 switch ($field['type']) {
                     case WCIntegration::PRODUCT_VOLUME_TYPE_STATUS:
-                        if (empty($value)) {
+                        /**
+                         * `0` / `'0'` are valid `status` values (e.g. enum `ProductType = 0`
+                         * or boolean-like `IsCommissionable = 0`) and must not be treated
+                         * as "not set". Only a real absence of the value is skipped.
+                         *
+                         * @since 3.32.0
+                         */
+                        if ($value === null || $value === '') {
                             break;
                         }
                         if (isset($properties[$volumeProperty])) {
@@ -448,6 +547,55 @@ class MLMSoftWCOrder extends WC_Order
     }
 
     /**
+     * Aggregates all configured volume product fields (`volume_product_fields`)
+     * for the whole order in one call.
+     *
+     * This is the single source of truth for volume aggregation, used both for
+     * the NRM payload (@see self::sendVolumes()) and for the order edit screen
+     * totals (@see \MLMSoft\integrations\woocommerce\admin\WCAdmin::showOrderPVTotal()),
+     * so both places always report the same numbers regardless of which alias
+     * (`PV`, `CV`, or any other configured property) is actually used on a project.
+     *
+     * Reads ONLY the snapshot stored on order items (`_msi_*`,
+     * @see MLMSoftWCOrderItemProduct) — never the current product card values.
+     * Product card values change over time, so using them for an existing order
+     * would make WooCommerce reports and NRM data diverge.
+     *
+     * The `hasVolumeProductFields()` check is done INSIDE this method (not left
+     * to the caller) so it is safe to call from anywhere: if the order items have
+     * no snapshot, this always returns an empty array `[]`, never a map of zeros
+     * that could be mistaken for real (zero) volumes. Orders without a snapshot
+     * must be migrated (fill in the `_msi_*` order item meta) before their
+     * volumes can be reported or sent — callers that need to tell "no snapshot"
+     * apart from "snapshot with zero totals" for diagnostics/UX purposes (e.g. to
+     * show a different message) should still call
+     * {@see self::hasVolumeProductFields()} explicitly, as `sendVolumes()` does.
+     *
+     * @since 3.32.0
+     *
+     * @return array Map: volumeProperty (alias) => aggregated value. Empty array
+     *               if the order items have no volume fields snapshot.
+     */
+    public function getVolumeTotals(): array
+    {
+        /**
+         * @since 3.32.0 Starting with this version, an empty array is returned if the order's `order_items` does not contain the snapshot with the `_msi_` prefix.
+         *               Previously, volumes were calculated from the current product card values.
+         */
+        $totals = $this->hasVolumeProductFields() ? $this->getOrderVolumes() : [];
+
+        /**
+         * Filters the aggregated volume totals for an order.
+         *
+         * @since 3.32.0
+         *
+         * @param array          $totals Map of volumeProperty (alias) => aggregated value.
+         * @param MLMSoftWCOrder $this   This order.
+         */
+        return apply_filters('mlmsoft_integration_order_volume_totals', $totals, $this);
+    }
+
+    /**
      * @since 3.14.0
      */
     public function getVolumeSum($alias = ''): float
@@ -461,8 +609,21 @@ class MLMSoftWCOrder extends WC_Order
         } else {
             //
             foreach( $this->get_items('line_item') as $orderItem ) {
-                /** @disregard */
-                $product = new MLMSoftWCProduct($orderItem->get_product_id());
+                $orderItemData = $orderItem->get_data();
+
+                /**
+                 * Usage product variations.
+                 * 
+                 * @since 3.15.10
+                 */
+                if ( (int) $orderItemData['variation_id'] > 0 ) {
+                    /** @var MLMSoftWCProductVariation $product */
+                    $product = new MLMSoftWCProductVariation( wc_get_product_object(ProductType::VARIATION, $orderItemData['variation_id']) );
+                } else {
+                    /** @var MLMSoftWCProduct $product */
+                    $product = new MLMSoftWCProduct(wc_get_product($orderItemData['product_id']));
+                }
+
                 $volumeSum += (float) $product->getVolume($alias) * $orderItem->get_quantity();
             }            
         }
@@ -498,6 +659,30 @@ class MLMSoftWCOrder extends WC_Order
     }
 
     /**
+     * Symmetrical `CV` counterpart of {@see self::getPVSum()}.
+     *
+     * `PV` and `CV` are just two of the possible aliases configured in
+     * `volume_product_fields` — this method does not assume `CV` equals `PV`,
+     * it reads the `CV` alias independently via `getVolumeSum()`.
+     *
+     * @since 3.32.0
+     */
+    public function getCVSum(): float
+    {
+        return $this->getVolumeSum('CV');
+    }
+
+    /**
+     * Symmetrical `CV` counterpart of {@see self::getPVTotal()}.
+     *
+     * @since 3.32.0
+     */
+    public function getCVTotal(): float
+    {
+        return $this->getVolumeSum('CV');
+    }
+
+    /**
      * @since 3.14.0
      */
     public function hasVolumeProductFields(): bool
@@ -520,3 +705,5 @@ class MLMSoftWCOrder extends WC_Order
         return $response;
     }    
 }
+
+# --- EOF

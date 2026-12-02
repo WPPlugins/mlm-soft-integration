@@ -1,6 +1,13 @@
 <?php
-
+/**
+ * File: EWalletCouponAdminApi.php
+ */
 namespace MLMSoft\integrations\woocommerce\paymentGateways\eWallet\coupons;
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\models\EWalletCoupon;
@@ -17,11 +24,16 @@ class EWalletCouponAdminApi
 
     public function __construct()
     {
-        $this->addHandler('return-bonuses', [$this, 'returnBonuses']);
-        $this->addHandler('get-wallet-types', [$this, 'getWalletTypes']);
-        $this->addHandler('get-currencies', [$this, 'getCurrencies']);
+        /**
+         * @since 3.52.2 manage_woocommerce: the return of bonuses is in the WooCommerce coupon card
+         *               (component coupon-e-wallet-info), coupons are edited by a shop manager too;
+         *               only `wp_ajax_`.
+         */
+        $this->addHandler('return-bonuses', [$this, 'returnBonuses'], 'manage_woocommerce');
+        $this->addHandler('get-wallet-types', [$this, 'getWalletTypes'], 'manage_woocommerce');
+        $this->addHandler('get-currencies', [$this, 'getCurrencies'], 'manage_woocommerce');
 
-        $this->initAdmin(self::API_ENDPOINT, true);
+        $this->initAdminOnly(self::API_ENDPOINT);
     }
 
     public function returnBonuses($body)
@@ -40,8 +52,13 @@ class EWalletCouponAdminApi
             $this->sendError(MLMSoftPlugin::translate('Coupon cannot be returned (Old version)'));
         }
         $operationTypeId = EWalletCouponModule::getInstance()->getCancelPaymentWalletOperationTypeId();
-        $coupon->cancelPayment($operationTypeId);
-        $coupon->delete();
+
+        /**
+         * @since 3.20.2
+         */
+        if ( $coupon->cancelPayment($operationTypeId) ) {
+            $coupon->delete();
+        }
     }
 
     public function getWalletTypes()
@@ -55,3 +72,5 @@ class EWalletCouponAdminApi
         return get_woocommerce_currencies();
     }
 }
+
+# --- EOF

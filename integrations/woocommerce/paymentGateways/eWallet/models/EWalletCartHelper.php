@@ -1,20 +1,28 @@
 <?php
+/**
+ * File: EWalletCartHelper.php
+ */
 
 namespace MLMSoft\integrations\woocommerce\paymentGateways\eWallet\models;
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 use Exception;
+use WC_Cart;
+use WC_Coupon;
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\core\models\user\MLMSoftLocalUser;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions; // @since 3.9.0
 use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\modules\EWalletCouponModule;
 use MLMSoft\traits\SingletonTrait;
-use WC_Cart;
-use WC_Coupon;
-
-/**
- * @since 3.12.0
- */
 use MLMSoft\integrations\woocommerce\paymentGateways\eWalletBlock\models\EWalletBlockCartHelper;
+use MLMSoft\integrations\woocommerce\enums\CouponDiscountType;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\models\EWalletCoupon; // @since 3.26.0
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\logger\MLMSoftCouponLogger; // @since 3.35.3
+// use MLMSoft\integrations\woocommerce\models\user\MLMSoftWCUser; // @deprecated
 
 class EWalletCartHelper
 {
@@ -33,9 +41,12 @@ class EWalletCartHelper
     }
 
     /**
+     * @since 3.26.0 Added param $couponType
+     * 
+     * @param string $couponType If the value is empty, we check for the presence of a coupon of any type.
      * @return bool
      */
-    public function isCouponAppliedToCart()
+    public function isCouponAppliedToCart(CouponDiscountType | string $couponType = '')
     {
         if (empty($this->cart)) {
             /**
@@ -46,10 +57,20 @@ class EWalletCartHelper
                 if ( WC()->cart && WC()->cart->get_applied_coupons() ) {
                     foreach (WC()->cart->get_applied_coupons() as $couponCode) {
                         if ( EWalletCoupon::isEWalletCoupon($couponCode) ) {
-                            return true;
+
+                            /**
+                             * @since 3.26.0
+                             */
+                            if ( empty($couponType) ) {
+                                return true;
+                            }
+
+                            $coupon = new EWalletCoupon($couponCode);
+                            if ( $coupon->get_discount_type() == $couponType ) {
+                                return true;
+                            }
                         }
                     }                   
-
                 }
             }
 
@@ -60,7 +81,12 @@ class EWalletCartHelper
         /** @var WC_Coupon $coupon */
         foreach ($coupons as $coupon) {
             if (EWalletCoupon::isEWalletCoupon($coupon->get_code())) {
-                return true;
+                /**
+                 * @since 3.26.0
+                 */
+                if ( empty($couponType) || $couponType == $coupon->get_discount_type() ) {
+                    return true;
+                }
             }
         }
         return false;
@@ -92,6 +118,36 @@ class EWalletCartHelper
     public function applyEWalletCoupon($coupon)
     {
         if (!empty($this->cart)) {
+
+            /**
+             * @since 3.15.9
+             * @since 3.26.0 @deprecated
+             */
+            /** @disregard */
+            // if ( ! defined('MLMSOFT_PREVENT_CHECKING_APPLYING_COUPON') || ! MLMSOFT_PREVENT_CHECKING_APPLYING_COUPON ) {
+                /**
+                 * @since 3.15.8
+                 * @since 3.26.0 @deprecated
+                 */
+                // if ( ! $this->isExpiredApplyingCouponFlag(CouponDiscountType::FIXED_CART) ) {
+                //      return;
+                // }
+
+                /**
+                 * @since 3.15.8
+                 * @since 3.26.0 @deprecated
+                 */
+                // if ( $this->isCouponAppliedToCart() ) {
+                //      return;
+                // }
+            // }
+            
+            /**
+             * @since 3.15.8
+             * @since 3.26.0 @deprecated
+             */   
+            // $this->setApplyingCouponFlag(CouponDiscountType::FIXED_CART);
+
             $accountId = self::getCurrentAccountId();
             $coupon = EWalletCouponModule::prepareCoupon($coupon, $accountId);
             $operationTypeId = $this->couponModule->getPayWalletOperationTypeId();
@@ -114,14 +170,43 @@ class EWalletCartHelper
                 }
             }
 
+            // if (1) {
+            //     // @debug log 
+            //     $start0 = microtime( true );
+            // }
             try {
                 $coupon->payFromWallet($operationTypeId);
             } catch (Exception $exception) {
                 $coupon->delete(true);
                 throw $exception;
             }
-            as_schedule_single_action(time() + EWalletCouponModule::E_WALLET_EXPIRATION_TIME, EWalletCouponModule::E_WALLET_COUPON_EXPIRED_ACTION, [$coupon->get_code()]);
+
+            /**
+             * @since 3.17.1 Added 4th parameter string $group.
+             * @since 3.33.0 @todo Add the ability to obtain the result of the `as_schedule_single_action` function to check the correct start of a task in the scheduler.
+             * @since 3.46.0 The delay is taken from the `e_wallet_payment_timeout` option.
+             */
+            as_schedule_single_action(
+                time() + EWalletCouponModule::getExpirationTime(),
+                EWalletCouponModule::E_WALLET_COUPON_EXPIRED_ACTION,
+                [$coupon->get_code()],
+                EWalletCouponModule::E_WALLET_COUPON_SCHEDULER_GROUP
+            );
+
+            // if (1) {
+            //     // @debug log 
+            //     $start1 = microtime( true );
+            // }
+
             $this->cart->apply_coupon($coupon->get_code());
+
+            // if (1) {
+            //     // @debug log 
+            //     $end = microtime( true );
+            //     error_log(print_r('FUNC '.__FUNCTION__.' -> Time interval $start1-$start0 LOG :: '.$start1-$start0, true));
+            //     error_log(print_r('FUNC '.__FUNCTION__.' -> Time interval $end-$start1    LOG :: '.$end-$start1, true));
+            //     error_log(print_r('FUNC '.__FUNCTION__.' -> Time interval $end-$start0    LOG :: '.$end-$start0, true));
+            // }
 
             /**
              * @since 3.15.6
@@ -167,21 +252,83 @@ class EWalletCartHelper
      */
     public function removeEWalletCoupon($coupon)
     {
+        /**
+         * The cart (or the checkout block) still carries the code of a coupon that no longer
+         * exists — cancelled, expired or deleted while the session outlived it. There is nothing
+         * to cancel and no bonus to return; the only thing to do is to drop the stale code, so
+         * the customer's cart heals itself instead of showing a phantom "-0" line.
+         *
+         * Before 3.35.3 this path went on to write to the missing coupon, which inserted it
+         * again as a broken coupon that could never be cancelled or removed.
+         *
+         * @see EWalletCoupon::$insertAllowed
+         * @see MLM-4382
+         * @since 3.35.3
+         */
+        if ( ! $coupon->get_id() ) {
+            $logger = new MLMSoftCouponLogger();
+            $logger->log([
+                'action_id'   => MLMSoftCouponLogger::INCOMPLETE,
+                'coupon_code' => $coupon->get_code(),
+                // No coupon post, hence no account id meta to read.
+                'account_id'  => '',
+                'message'     => 'The coupon post no longer exists. The stale code has been dropped from the cart.',
+            ]);
+            unset($logger);
+
+            if ( ! empty($this->cart) ) {
+                $this->cart->remove_coupon($coupon->get_code());
+            }
+
+            return;
+        }
+
         if (!empty($this->cart)) {
             $accountId = self::getCurrentAccountId();
             $coupon = EWalletCouponModule::prepareCoupon($coupon, $accountId, true);
+            
+            /**
+             * @todo If the coupon was "resurrected" because it was saved in the WooCommerce session, you may need to clear the session of the invalid coupon.
+             * @since 3.35.3 @WIP
+             */
+            // if ( (float) $coupon->get_amount() == 0.0 ) {}
 
             $operationTypeId = $this->couponModule->getCancelPaymentWalletOperationTypeId();
-
             try {
-                $coupon->cancelPayment($operationTypeId);
-                $this->cart->remove_coupon($coupon);
+                /**
+                 * @since 3.20.2
+                 */
+                $cancelled = $coupon->cancelPayment($operationTypeId);
+                if ( $cancelled ) {
+                    /**
+                     * @since 3.32.2 The remove_coupon parameter has been fixed.
+                     */
+                    $this->cart->remove_coupon($coupon->get_code());
+                }
             } catch (Exception $exception) {
-                $this->cart->apply_coupon($coupon->get_code());
+                /**
+                 * The coupon goes back only while the bonuses are still debited — the customer
+                 * must keep the discount they paid for. A coupon with nothing to return has no
+                 * such claim, and putting it back is exactly what made it unremovable.
+                 *
+                 * @see EWalletCoupon::hasNothingToReturn()
+                 * @see MLM-4382
+                 * @since 3.35.3
+                 */
+                if ( ! ( $coupon instanceof EWalletCoupon && $coupon->hasNothingToReturn() ) ) {
+                    $this->cart->apply_coupon($coupon->get_code());
+                }
+
                 throw $exception;
             }
 
-            $coupon->delete();
+            /**
+             * @since 3.20.2
+             */
+            if ( $cancelled ) {
+                $coupon->delete();
+            }
+
         } else {
             
             if ( WCIntegrationOptions::getInstance()->wooCheckoutBlockSupportEnabled ) {
@@ -194,11 +341,20 @@ class EWalletCartHelper
                 $coupon = EWalletCouponModule::prepareCoupon($coupon, $accountId, true);     
                 $operationTypeId = $this->couponModule->getCancelPaymentWalletOperationTypeId(); 
                 try {
-                    $coupon->cancelPayment($operationTypeId);  
+                    /**
+                     * @since 3.20.2
+                     */
+                    $cancelled = $coupon->cancelPayment($operationTypeId);                     
                 } catch (Exception $exception) {
                     throw $exception;
                 }
-                $coupon->delete();
+
+                /**
+                 * @since 3.20.2
+                 */
+                if ( $cancelled ) {
+                    $coupon->delete();
+                }
             }
         }
     }
@@ -216,4 +372,46 @@ class EWalletCartHelper
         }
         return $accountId;
     }
+
+    /**
+     * @since 3.15.8
+     * @since 3.26.0 @deprecated
+     */
+    // public function setApplyingCouponFlag(string $discountType = ''): void
+    // {
+    //     if ( '' == $discountType ) {
+    //         return;
+    //     }
+
+    //     update_user_meta(
+    //         get_current_user_id(), 
+    //         MLMSoftWCUser::APPLY_COUPON_META_PREFIX.$discountType,
+    //         time() + EWalletCouponModule::APPLY_COUPON_EXPIRATION_TIME
+    //     );
+    // }
+
+    /**
+     * @since 3.15.8
+     * @since 3.26.0 @deprecated
+     */
+    // public function isExpiredApplyingCouponFlag(string $discountType = ''): bool
+    // {
+    //     // if ( '' == $discountType ) {
+    //     //     return true;
+    //     // }
+
+    //     $timestamp = (int) get_user_meta(
+    //         get_current_user_id(), 
+    //         MLMSoftWCUser::APPLY_COUPON_META_PREFIX.$discountType, 
+    //         true
+    //     );
+
+    //     if ( $timestamp < time() ) {
+    //         return true;
+    //     }
+
+    //     return false;
+    // }
 }
+
+# --- EOF

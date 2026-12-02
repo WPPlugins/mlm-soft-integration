@@ -3,15 +3,17 @@
 /*
 Plugin Name: MLM Soft Integration
 Description: WP integration with mlm-soft.com cloud platform
-Version: 3.15.7
+Version: 3.52.2
 Author: MLM Soft Ltd.
 Author URI: https://mlm-soft.com
 Text Domain: mlmsoft-integration
+Domain Path: /languages
 License: GPLv2
 */
 
 use MLMSoft\core\MLMSoftDebug;
 
+define('MLMSOFT_INTEGRATION_VERSION', '3.52.2' );
 define('MLMSOFT_V3_PLUGIN_FILE', __FILE__);
 
 spl_autoload_register(function ($className) {
@@ -19,6 +21,25 @@ spl_autoload_register(function ($className) {
         $className = substr_replace($className, plugin_dir_path(__FILE__), 0, strlen('MLMSoft\\'));
         $className = str_replace('\\', '/', $className);
         include $className . '.php';
+    }
+});
+
+/**
+ * Declare compatibility with WooCommerce High-Performance Order Storage.
+ *
+ * Registered from the main plugin file on purpose: the file passed to FeaturesUtil has to be this
+ * plugin's entry file, and `before_woocommerce_init` fires from `WooCommerce::init()` on `init`
+ * priority 0 — long after this file has been executed, so the listener is always in place.
+ *
+ * @since 3.37.0 @see MLM-4178
+ */
+add_action('before_woocommerce_init', function () {
+    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+            'custom_order_tables',
+            MLMSOFT_V3_PLUGIN_FILE,
+            true
+        );
     }
 });
 

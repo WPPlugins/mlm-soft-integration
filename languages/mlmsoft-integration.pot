@@ -162,9 +162,6 @@ msgstr ""
 msgid "Payment from {{couponCode}} created successfully"
 msgstr ""
 
-msgid "Pos order created. Document id: {{documentId}}"
-msgstr ""
-
 msgid "You should %1sEnable coupons%2s to start using"
 msgstr ""
 
@@ -213,6 +210,15 @@ msgstr ""
 msgid "Order loaded to NRM"
 msgstr ""
 
+msgid "Total %s"
+msgstr ""
+
+msgid "Volumes are not sent: the order items have no volume fields snapshot (_msi_*). Fill in the snapshot for this order to send volumes."
+msgstr ""
+
+msgid "Login or password is incorrect"
+msgstr ""
+
 msgid "Page not found"
 msgstr ""
 
@@ -244,4 +250,81 @@ msgid "phone must be a valid phone number"
 msgstr ""
 
 msgid "An account with this phone number is already registered."
+msgstr ""
+
+msgid "The order (with status %1s) was cancelled along with the coupon %2s"
+msgstr ""
+
+msgid "EWallet"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Coupon cancellation is not possible for security reasons."
+msgstr ""
+
+msgid "The payment process is in progress..."
+msgstr ""
+
+msgid "Coupon already applied to cart"
+msgstr ""
+
+msgid "Missing required profile field"
+msgstr ""
+
+msgid "Missing required profile fields"
+msgstr ""
+msgid "This payment from an e-wallet belongs to another account"
+msgstr ""
+
+msgid ""
+"Payment with bonuses ({{amount}}) exceeds the maximum for this order "
+"({{maxAmount}}). The bonuses have been returned to your wallet, please pay "
+"with bonuses again."
+msgstr ""
+
+msgid ""
+"Payment with bonuses ({{amount}}) exceeds the maximum for this order "
+"({{maxAmount}}). The payment could not be cancelled automatically, please "
+"contact support."
+msgstr ""
+
+msgid "Sponsor: {{sponsor}}"
+msgstr ""
+
+msgid "WP user"
+msgstr ""
+
+msgid "Paid"
+msgstr ""
+
+msgid "Remote account not found."
+msgstr ""
+
+msgid "Order not found"
+msgstr ""
+
+msgid "Not in the order"
+msgstr ""
+
+msgid "This coupon is orphaned"
+msgstr ""
+
+msgid "The order has orphaned coupons"
+msgstr ""
+
+msgid "The coupon refers to order #%s, but the order is not found."
+msgstr ""
+
+msgid "These coupons refer to order #%s, but the order does not contain them. Their bonuses may have been debited twice for one order."
+msgstr ""
+
+msgid "Check the wallet operations in NRM before returning the bonuses or contact support."
+msgstr ""
+
+msgid "The coupon refers to order #%s, but the order does not contain it."
+msgstr ""
+
+msgid "Bonuses for this order may have been written off twice."
 msgstr ""

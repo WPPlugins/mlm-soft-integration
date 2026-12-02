@@ -1,8 +1,14 @@
 <?php
-
+/**
+ * File: MLMSoftWCUser.php
+ */
 
 namespace MLMSoft\integrations\woocommerce\models\user;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use MLMSoft\core\models\user\MLMSoftLocalUser;
 use WC_Customer;
@@ -44,3 +50,5 @@ class MLMSoftWCUser extends MLMSoftLocalUser
         $customer->save();
     }
 }
+
+# --- EOF

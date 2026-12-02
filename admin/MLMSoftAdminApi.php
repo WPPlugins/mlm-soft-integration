@@ -1,7 +1,15 @@
-<?php
-
+<?php declare(strict_types=1); 
+/**
+ * File: MLMSoftAdminApi.php
+ */
 namespace MLMSoft\admin;
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use MLMSoft\core\MLMSoftOptions;
 use MLMSoft\core\base\WPOptionsBase;
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\traits\SignedAjaxApiTrait;
@@ -22,11 +30,15 @@ class MLMSoftAdminApi
 
     public function __construct()
     {
-        $this->addHandler('get-options', [$this, 'getOptions']);
-        $this->addHandler('update-options', [$this, 'updateOptions']);
-        $this->addHandler('get-admin-users', [$this, 'getAdminUsers']);
+        /**
+         * @since 3.52.2 The MSI admin pages only: manage_options (MLMSoftAdminPanel), only `wp_ajax_`.
+         */
+        $this->addHandler('get-options', [$this, 'getOptions'], 'manage_options');
+        $this->addHandler('update-options', [$this, 'updateOptions'], 'manage_options');
+        $this->addHandler('get-admin-users', [$this, 'getAdminUsers'], 'manage_options');
+        $this->addHandler('get-domain-signature', [$this, 'getDomainSignature'], 'manage_options');
 
-        $this->initAdmin(self::ADMIN_API_ENDPOINT, true);
+        $this->initAdminOnly(self::ADMIN_API_ENDPOINT);
     }
 
     /**
@@ -50,15 +62,56 @@ class MLMSoftAdminApi
     }
 
     /**
-     * @param $data object
-     * @return null
+     * @param array $data
+     * @return array|null
      */
     public function updateOptions($data)
     {
         foreach (self::$optionClasses as $class) {
             $class->updateAllOptions($data);
         }
+        
+        /**
+         * Reset tokens after saving options from the $trackingOptions array.
+         * 
+         * @since 3.48.2
+         */
+        $msiOptions = new MLMSoftOptions();
+        $prefix = $msiOptions->getOptionPrefix();
+        /**
+         * For options name @see MLMSoftOptions.php
+         */
+        $trackingOptions = [
+            $prefix.'api3_login'    => true,
+            $prefix.'api3_password' => true,
+            $prefix.'project_url'   => true,
+            $prefix.'online_office' => true,
+        ];
+
+        $opts = array_intersect_key($data, $trackingOptions);
+
+        if ( ! empty($opts) ) {
+            MLMSoftOptions::getInstance()->__set('_api3AccessToken', '');
+            MLMSoftOptions::getInstance()->__set('_api3RefreshToken', '');
+            return [
+                'updatedTrackingOptions' => true,
+                'message'                => 'Tokens were reset.'
+            ];
+        }
+
         return null;
+    }
+
+    /**
+     * Domain signature that is sent with NRM documents, @see MLMSoftOptions::getDomainSignature().
+     *
+     * @since 3.50.0 MLM-4786
+     *
+     * @return array{value: string}
+     */
+    public function getDomainSignature()
+    {
+        return ['value' => MLMSoftOptions::getDomainSignature()];
     }
 
     /**

@@ -2,8 +2,9 @@
 Contributors: mlmsoft
 Tags: network marketing, MLM, direct sales, multi level marketing, mlm-soft.com
 Requires at least: 6.8
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
+Stable Tag: 3.52.2
 License: GPLv2 or later
 
 Plugin integrates your Wordpress site with your instance of mlm-soft.com cloud platform.

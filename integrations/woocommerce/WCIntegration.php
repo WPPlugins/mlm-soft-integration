@@ -1,5 +1,7 @@
-<?php
-
+<?php declare(strict_types=1); 
+/**
+ * File: WCIntegration.php
+ */
 namespace MLMSoft\integrations\woocommerce;
 
 use MLMSoft\core\base\MLMSoftIntegrationBase;
@@ -11,6 +13,7 @@ use MLMSoft\integrations\woocommerce\modules\WCOrderModule;
 use MLMSoft\integrations\woocommerce\modules\WCPaymentModule;
 use MLMSoft\integrations\woocommerce\modules\WCPaymentBlockModule;
 use MLMSoft\integrations\woocommerce\modules\WCOnlineOfficeModule;
+use MLMSoft\integrations\woocommerce\modules\WooBillingPhoneFieldModule;
 use WC_Checkout;
 
 class WCIntegration extends MLMSoftIntegrationBase
@@ -69,5 +72,6 @@ class WCIntegration extends MLMSoftIntegrationBase
         new WCOrderModule($this->mlmsoftPlugin, $this->options);
         new WCPaymentModule();
         new WCPaymentBlockModule(); // @since 3.9.0
+        new WooBillingPhoneFieldModule(); // @since 3.45.0
     }
 }

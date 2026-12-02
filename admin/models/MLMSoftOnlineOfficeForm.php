@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1); 
 /**
  * File: MLMSoftOnlineOfficeForm.php
  *
@@ -55,12 +55,15 @@ class MLMSoftOnlineOfficeForm
     }
 
     /**
-     *
+     * @param array $request
      */    
     public function saveFields($request): bool
     {
-        $fields = json_decode($request['formFields']);
-        
+        /**
+         * @since 3.49.4 Fix for missing `formFields`.
+         */
+        $fields = json_decode($request['formFields'] ?? '');
+
         if ( ! is_array($fields) ) {
             return false;
         }

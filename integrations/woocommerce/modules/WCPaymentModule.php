@@ -1,9 +1,23 @@
 <?php
+/**
+ * File: WCPaymentModule.php
+ *
+ * Class WCPaymentModule
+ *
+ * @since 3.9.0
+ */
 
 namespace MLMSoft\integrations\woocommerce\modules;
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\MLMSoftEWalletGateway;
+use MLMSoft\integrations\woocommerce\enums\PaymentModuleL10n;
+use MLMSoft\integrations\woocommerce\paymentGateways\eWallet\coupons\EWalletCouponMonitor;
 
 class WCPaymentModule
 {
@@ -13,6 +27,10 @@ class WCPaymentModule
     public function __construct()
     {
         $this->initGateways();
+
+        /**
+         * @see woocommerce\includes\class-wc-payment-gateways.php
+         */
         add_filter('woocommerce_payment_gateways', [$this, 'registerPaymentGateways']);
         
         /**
@@ -34,20 +52,20 @@ class WCPaymentModule
         }        
         
         $l10n = [
-            'pageNotFound'             => MLMSoftPlugin::translate('Page not found'),
-            'walletBalance'            => MLMSoftPlugin::translate('Balance'),
-            'paymentFromBonusWallet'   => MLMSoftPlugin::translate('Payment from bonus wallet'), // 
-            'selectWallet'             => MLMSoftPlugin::translate('Please select the wallet'),             // Выберите кошелек
-            'maxAmountToPayFromWallet' => MLMSoftPlugin::translate('Maximum amount to be paid from the wallet'), // Максимальная сумма для оплаты с кошелька
-            'enterAmount'              => MLMSoftPlugin::translate('Enter the amount'),                     // Введите сумму
-            'payButton'                => MLMSoftPlugin::translate('Pay'),                                  // Оплатить
-            'fieldRequired'            => MLMSoftPlugin::translate('Field required'),                       // Поле является обязательным
-            'amountMustBeGreaterThan'  => MLMSoftPlugin::translate('The amount must be greater than'),      // Сумма должна быть больше
-            'amountMustBeLessThan'     => MLMSoftPlugin::translate('The amount must be less than'),         // Сумма должна быть меньше
-            'walletBalanceExceeded'    => MLMSoftPlugin::translate('Wallet balance exceeded'),              // Баланс кошелька превышен
-            'noWalletsAvailable'       => MLMSoftPlugin::translate('No wallets available for payment'),     // Нет кошельков доступных для оплаты
-            'required'                 => MLMSoftPlugin::translate('required'),                             // обязательно
-            'optional'                 => MLMSoftPlugin::translate('optional'),                             // необязательно         
+            'pageNotFound'             => MLMSoftPlugin::translate(PaymentModuleL10n::PAGE_NOT_FOUND),
+            'walletBalance'            => MLMSoftPlugin::translate(PaymentModuleL10n::BALANCE),
+            'paymentFromBonusWallet'   => MLMSoftPlugin::translate(PaymentModuleL10n::PAYMENT_FROM_BONUS_WALLET),
+            'selectWallet'             => MLMSoftPlugin::translate(PaymentModuleL10n::PLEASE_SELECT_THE_WALLET),
+            'maxAmountToPayFromWallet' => MLMSoftPlugin::translate(PaymentModuleL10n::MAXIMUM_AMOUNT_TO_BE_PAID_FROM_THE_WALLET),
+            'enterAmount'              => MLMSoftPlugin::translate(PaymentModuleL10n::ENTER_THE_AMOUNT),
+            'payButton'                => MLMSoftPlugin::translate(PaymentModuleL10n::PAY),
+            'fieldRequired'            => MLMSoftPlugin::translate(PaymentModuleL10n::FIELD_REQUIRED),
+            'amountMustBeGreaterThan'  => MLMSoftPlugin::translate(PaymentModuleL10n::THE_AMOUNT_MUST_BE_GREATER_THAN),
+            'amountMustBeLessThan'     => MLMSoftPlugin::translate(PaymentModuleL10n::THE_AMOUNT_MUST_BE_LESS_THAN),
+            'walletBalanceExceeded'    => MLMSoftPlugin::translate(PaymentModuleL10n::WALLET_BALANCE_EXCEEDED),
+            'noWalletsAvailable'       => MLMSoftPlugin::translate(PaymentModuleL10n::NO_WALLETS_AVAILABLE_FOR_PAYMENT),
+            'required'                 => MLMSoftPlugin::translate(PaymentModuleL10n::REQUIRED),
+            'optional'                 => MLMSoftPlugin::translate(PaymentModuleL10n::OPTIONAL)
         ];
 
         /**
@@ -76,7 +94,7 @@ class WCPaymentModule
     }
 
     /**
-     * 
+     * @param array $methods
      */
     public function registerPaymentGateways($methods)
     {
@@ -105,5 +123,11 @@ class WCPaymentModule
     private function initGateways()
     {
         MLMSoftEWalletGateway::initGateway();
+        /** 
+         * @since 3.33.0
+         */
+        EWalletCouponMonitor::getInstance();
     }
 }
+
+# --- EOF

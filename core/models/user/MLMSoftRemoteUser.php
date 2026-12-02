@@ -2,6 +2,11 @@
 
 namespace MLMSoft\core\models\user;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 use Exception;
 use MLMSoft\core\MLMSoftPlugin;
 use WP_Error;
@@ -14,7 +19,12 @@ class MLMSoftRemoteUser
     const ACTIVE_ACCOUNT   = 1;
     const DISABLED_ACCOUNT = 2;
     const DELETED_ACCOUNT  = 3;
-    
+
+    /**
+     * @since 3.19.10
+     */    
+    const TRANSIENT_TOKENS_KEY = 'mlmsoft_tokens_';
+
     /**
      * @var array
      */
@@ -100,8 +110,6 @@ class MLMSoftRemoteUser
     
     public static function loadByLoginAndPass($login, $password)
     {
-        global $wpdb;
-        
         $mlmSoftPlugin = MLMSoftPlugin::getInstance();
         try {
             $loginResponse = $mlmSoftPlugin->api3->post('auth/login', [
@@ -143,6 +151,12 @@ class MLMSoftRemoteUser
             $errors->add('error', 'Invalid authorization', 'error');
             return $errors;
         }
+
+        /**
+         * @since 3.19.10
+         */
+        set_transient( self::TRANSIENT_TOKENS_KEY.md5($login), $loginResponse, 60 );        
+
         return static::loadByAccessToken($loginResponse['accessToken']);
     }
 

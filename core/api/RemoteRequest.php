@@ -1,8 +1,16 @@
 <?php
-
+/**
+ * File: RemoteRequest.php
+ */
 namespace MLMSoft\core\api;
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 use Exception;
+use CurlHandle;
 
 class RemoteRequest
 {
@@ -14,7 +22,9 @@ class RemoteRequest
     private $url;
 
     /**
-     * @var null|resource
+     * @since 3.31.0 Added CurlHandle type.
+     * 
+     * @var null|resource|CurlHandle
      */
     private $handle = null;
 
@@ -143,7 +153,12 @@ class RemoteRequest
     public function close()
     {
         if ($this->handle) {
-            curl_close($this->handle);
+            /**
+             * @since 3.31.0 Added PHP version check to prevent warnings `Function has no effect since PHP 8.0`.
+             */
+            if (PHP_VERSION_ID < 80000) {
+                curl_close($this->handle);
+            }
         }
         $this->handle = null;
     }
@@ -306,3 +321,5 @@ class RemoteRequest
         return $this->headers;
     }
 }
+
+# --- EOF

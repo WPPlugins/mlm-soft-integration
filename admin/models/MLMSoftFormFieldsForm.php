@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1); 
 /**
  * File: MLMSoftFormFieldsForm.php
  *
@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use MLMSoft\core\MLMSoftOptions;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
 
 class MLMSoftFormFieldsForm
@@ -86,11 +85,14 @@ class MLMSoftFormFieldsForm
     }
 
     /**
-     *
+     * @param array $request
      */    
     public function saveFields($request): bool
     {
-        $formFields = json_decode($request['formFields']);
+        /**
+         * @since 3.49.4 Fix for missing `formFields`.
+         */
+        $formFields = json_decode($request['formFields'] ?? '');
 
         if ( ! is_array($formFields) ) {
             return false;
@@ -125,8 +127,8 @@ class MLMSoftFormFieldsForm
         WCIntegrationOptions::getInstance()->__set(self::EXTERNAL_BILLING_PHONE_FIELD_STATUS, $status);
 
         return true;
-
-    }   // class MLMSoftFormFieldsForm.
-}
+    }
+    
+} // end class.
 
 # --- EOF

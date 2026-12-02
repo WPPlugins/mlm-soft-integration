@@ -102,12 +102,7 @@ class MLMSoftAdminPanel
          * @since 3.6.6
          */
         add_action('admin_print_scripts', [$this, 'printScripts']); 
-        
-        /**
-         * @since 3.8.2
-         */
-        add_action('admin_print_scripts', [$this, 'optionsPagePrintScripts']);
-        
+                
         /**
          * @since 3.6.6
          */        
@@ -138,47 +133,6 @@ class MLMSoftAdminPanel
             $styles .= '.deprecated-api2 .v-application--wrap .v-form .container .v-text-field:nth-child(4) {display: none;}';
             wp_add_inline_style($key, $styles);            
         }
-    }
-
-    /**
-     * @since 3.8.2
-     */
-    public function optionsPagePrintScripts()
-    {
-        global $pagenow;
-        
-        if ( 'admin.php' !== $pagenow ) {
-            return;
-        }
-        
-        $slug = MLMSoftPlugin::PLUGIN_PREFIX.'options_page';
-        
-        if ( ! isset($_GET['page']) || $_GET['page'] !== $slug ) {
-            return;
-        }
-        
-?><script type='text/javascript'>
-/* <![CDATA[ */
-window.addEventListener('DOMContentLoaded', function() {
-    let container = jQuery('body');
-    const hash = '#/api';
-    const addClass = function(){
-        container.addClass('deprecated-api2');
-    }
-    if ( location.hash == hash ) {
-        addClass();
-    }
-    jQuery(document).on('click', '.v-list-item--link', function(e){
-        let $t = jQuery(this);
-        if ( hash == $t.attr('href') ) {
-            addClass();
-        } else {
-            container.removeClass('deprecated-api2');
-        }
-    });
-});
-/* ]]> */
-</script><?php
     }
     
     /**

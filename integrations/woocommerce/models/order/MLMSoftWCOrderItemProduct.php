@@ -96,6 +96,13 @@ class MLMSoftWCOrderItemProduct extends WC_Order_Item_Product
 
     /**
      * Gets meta data.
+     *
+     * @return array|null `null` means the volume fields snapshot (`_msi_*`) was never
+     *                     saved for this order item (e.g. order placed before enabling
+     *                     `volume_product_fields`, or the checkout hook did not run).
+     *                     An empty array `[]` would mean the snapshot exists but is empty;
+     *                     callers relying on this distinction should check with `=== null`,
+     *                     not `empty()`. @see MLMSoftWCOrder::hasVolumeProductFields()
      */
     public function getMetaData(): array | null
     {
@@ -115,15 +122,23 @@ class MLMSoftWCOrderItemProduct extends WC_Order_Item_Product
     }
 
     /**
-     * Gets the item CV/PV.
+     * Gets the item CV.
+     *
+     * @since 3.32.0 Reads the `CV` alias directly instead of aliasing to `getPV()`.
+     *               `CV` and `PV` are independent volume properties and may hold
+     *               different values on the same order item.
      */
     public function getCV(): float | null
     {
-        return $this->getPV();
+        $cv = $this->getMeta('CV');
+        if ( is_null($cv) ) {
+            return null;
+        }
+        return floatval( $cv );
     }
 
     /**
-     * Gets the item total CV/PV.
+     * Gets the item total PV.
      */
     public function getPVTotal(): float | null
     {
@@ -135,11 +150,17 @@ class MLMSoftWCOrderItemProduct extends WC_Order_Item_Product
     }
 
     /**
-     * Gets the item total CV/PV.
+     * Gets the item total CV.
+     *
+     * @since 3.32.0 Uses {@see self::getCV()} instead of aliasing to `getPVTotal()`.
      */
     public function getCVTotal(): float | null
     {
-        return $this->getPVTotal();
+        $cv = $this->getCV();
+        if ( is_null($cv) ) {
+            return null;
+        }
+        return $cv * $this->get_quantity();
     }
 
 }

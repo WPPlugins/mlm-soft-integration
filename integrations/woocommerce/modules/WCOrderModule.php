@@ -1,17 +1,23 @@
-<?php
-
-
+<?php declare(strict_types=1); 
+/**
+ * File: WCOrderModule.php
+ */
 namespace MLMSoft\integrations\woocommerce\modules;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
+use Automattic\WooCommerce\Enums\ProductType;
 use MLMSoft\core\MLMSoftPlugin;
 use MLMSoft\core\models\user\MLMSoftLocalUser;
 use MLMSoft\core\models\user\MLMSoftReferral;
-// use MLMSoft\integrations\woocommerce\models\order\MLMSoftV2WCOrder;
 use MLMSoft\integrations\woocommerce\models\order\MLMSoftWCOrder;
 use MLMSoft\integrations\woocommerce\models\user\MLMSoftRemoteWCUser;
 use MLMSoft\integrations\woocommerce\WCIntegrationOptions;
 use MLMSoft\integrations\woocommerce\models\product\MLMSoftWCProduct;
+use MLMSoft\integrations\woocommerce\models\product\MLMSoftWCProductVariation;
 use MLMSoft\integrations\woocommerce\models\order\MLMSoftWCOrderItemProduct;
 
 class WCOrderModule
@@ -46,6 +52,15 @@ class WCOrderModule
          */
         add_action('woocommerce_checkout_update_order_meta', array($this, 'checkoutUpdateOrderMeta'));
 
+        /**
+         * Saves volume product fields for line items created outside of checkout
+         * (e.g. Subscriptions For WooCommerce renewal orders, admin, REST).
+         *
+         * @see woocommerce\includes\data-stores\abstract-wc-order-item-type-data-store.php
+         * @since 3.43.0
+         */
+        add_action('woocommerce_new_order_item', array($this, 'newOrderItem'), 10, 3);
+
         add_action('woocommerce_checkout_order_created', array($this, 'checkoutOrderCreated'), 10, 1);
         add_action('woocommerce_order_status_changed', array($this, 'orderStatusChanged'), 10, 4);
 
@@ -55,10 +70,46 @@ class WCOrderModule
          * @since 3.9.7
          */
         add_action(MLMSoftWCOrder::VOLUMES_SENT_ACTION, [$this, 'addVolumesSentNote'], 10, 1);
+
+        /**
+         * @see mlm-soft-integration\core\api\api3\MLMSoftApi3.php
+         * 
+         * @since 3.19.6
+         */
+        add_action('mlmsoft_integration_api_error_handler_document/create', [$this, 'apiErrorHandler'], 10, 1);
     }
 
     /**
+     * Handler for the scheduled `document/create` action.
      * 
+     * @since 3.19.6
+     * 
+     * @param array $props
+     */
+    public function apiErrorHandler($props)
+    {
+        extract($props);
+
+        $orderId = 0;
+        if ( isset($params['payload'], $params['payload']['orderId']) ) {
+            $orderId = (int) $params['payload']['orderId'];
+        }
+
+        if ( $orderId > 0 ) {
+            $order = wc_get_order($orderId);
+            $order->add_order_note(MLMSoftPlugin::PLUGIN_NOTE_PREFIX.' Request `'.$action.'` by scheduler after the error '.$errorCode);
+            unset($order);
+            $this->orderStatusChanged(
+                $orderId, 
+                '', 
+                str_replace('wc-', '', $this->options->sendVolumesOrderStatus), 
+                null
+            );
+        }
+    }
+
+    /**
+     * @param int $orderId
      */
     public function checkoutUpdateOrderMeta($orderId)
     {
@@ -72,15 +123,71 @@ class WCOrderModule
 
         /**
          * @since 3.14.0
+         * @since 3.43.0 Delegated to saveOrderItemVolumes(). Usually a no-op here because
+         *               `woocommerce_new_order_item` has already saved the snapshot.
          */
         foreach( $order->get_items('line_item') as $orderItem ) {
-            /** @disregard */
-            $product = new MLMSoftWCProduct( $orderItem->get_product_id() );
-            $volumeProductFields = $product->getVolumes();
-            unset($product);
-            $orderItemProduct = new MLMSoftWCOrderItemProduct($orderItem->get_id());
-            $orderItemProduct->setVolumeProductFields($volumeProductFields);
+            $this->saveOrderItemVolumes($orderItem);
         }
+    }
+
+    /**
+     * Handler for `woocommerce_new_order_item`: fires for every new order item,
+     * regardless of how the order was created (checkout, subscription renewal, admin, REST).
+     *
+     * @param int            $itemId
+     * @param \WC_Order_Item $item
+     * @param int            $orderId
+     * @since 3.43.0
+     */
+    public function newOrderItem($itemId, $item, $orderId)
+    {
+        if ( ! $item instanceof \WC_Order_Item_Product ) {
+            return;
+        }
+        $order = wc_get_order($orderId);
+        if ( ! $order || 'shop_order' !== $order->get_type() ) {
+            /**
+             * Skip refunds, subscriptions (wps_subscriptions) and other order types.
+             */
+            return;
+        }
+        $this->saveOrderItemVolumes($item);
+    }
+
+    /**
+     * Saves the `_msi_*` volume snapshot once per order item.
+     *
+     * @since 3.43.0
+     */
+    private function saveOrderItemVolumes(\WC_Order_Item_Product $orderItem): void
+    {
+        /**
+         * Read into a variable first: WPOptionsBase has __get() but no __isset(),
+         * so empty() on the magic property is always true.
+         */
+        $volumeProductFieldsOption = $this->options->volumeProductFields;
+        if ( empty($volumeProductFieldsOption) || ! $orderItem->get_product_id() ) {
+            return;
+        }
+
+        $orderItemProduct = new MLMSoftWCOrderItemProduct($orderItem->get_id());
+        if ( $orderItemProduct->getMetaData() !== null ) {
+            /**
+             * Snapshot already saved: prevents duplication.
+             */
+            return;
+        }
+
+        $variationId = (int) $orderItem->get_variation_id();
+        if ( $variationId > 0 ) {
+            $product = new MLMSoftWCProductVariation( wc_get_product_object(ProductType::VARIATION, $variationId) );
+        } else {
+            $product = new MLMSoftWCProduct( $orderItem->get_product_id() );
+        }
+        $volumeProductFields = $product->getVolumes();
+        unset($product);
+        $orderItemProduct->setVolumeProductFields($volumeProductFields);
     }
 
     /**
@@ -170,3 +277,5 @@ class WCOrderModule
         $order->add_order_note(MLMSoftWCOrder::ORDER_NOTE_PREFIX . ' ' . MLMSoftPlugin::translate('Order loaded to NRM'));
     }
 }
+
+# --- EOF
